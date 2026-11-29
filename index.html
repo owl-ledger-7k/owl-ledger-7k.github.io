@@ -677,7 +677,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='75';
+const VERSION='76';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -777,23 +777,30 @@ function kzAcct(){
     const stk=my.reduce((a,h)=>a+(N(h[7])||0),0),c2=t!=null&&st!=null?t-st:c;
     const now=c2!=null||stk?(c2||0)+stk:null,inn=cfgNum('元金：'+(KZCFG[r[0]]||r[0]))||0;
     const d=tD(r[5]);if(d&&(!last||d>last))last=d;
-    return{n:String(r[0]),cash:c2,stk,now,inn,diff:now!=null?now-inn:null,my,err:String(r[6]||'')}});
-  const ok=rows.filter(x=>x.now!=null);
-  return{rows,last,now:ok.reduce((a,x)=>a+x.now,0),inn:rows.reduce((a,x)=>a+x.inn,0),diff:ok.reduce((a,x)=>a+x.diff,0)+rows.filter(x=>x.now==null).reduce((a,x)=>a,0),has:rows.length>0}}
+    // 2026/11/29 変動＝フクリの取引（IPO・PO・分売・優待クロス）の損益だけ。入金・出金・NISAの売却では動かない
+    const chg=+((BK().chg||{})[String(r[0])]||0),unr=my.reduce((a,h)=>a+(N(h[8])||0),0),yt=String(r[0])==='楽天'?ytNet():0;
+    const diff=chg+unr+yt;
+    return{n:String(r[0]),cash:c2,stk,now:inn+diff,bal:now,inn,diff,my,d,err:String(r[6]||'')}});
+  rows.forEach(x=>{x.stale=!!x.err||!!(last&&x.d&&last-x.d>2*36e5);x.since=x.d?kzAt(x.d):''});
+  return{rows,last,now:rows.reduce((a,x)=>a+x.now,0),inn:rows.reduce((a,x)=>a+x.inn,0),diff:rows.reduce((a,x)=>a+x.diff,0),has:rows.length>0}}
+// 優待クロスの損益（価値−コスト）。権利が取れたものだけ
+function ytNet(){const L=((((D&&D.status)||{}).yutai)||{}).list||[],td=ymd(new Date());
+  return L.filter(x=>(x.status==='ordered'&&String(x.last||'')<td)||x.status==='got').reduce((a,x)=>a+(x.net!=null?+x.net:((+x.val||0)-(+x.cost||0))),0)}
+const staleTx=x=>x.since?`${x.since}から更新されていません`:'まだ読めていません';
 const pmY2=v=>(v>0?'+':v<0?'−':'±')+'¥'+Math.abs(Math.round(v)).toLocaleString('ja-JP');
 const kzAt=d=>d?`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`:'';
 function renderIPO(){
   const el=$('#p-ipo'),K=kzAcct(),Y=v=>'¥'+Math.round(v).toLocaleString('ja-JP'),cl=v=>v>0?'up':v<0?'dn':'';
   let h=BACK+`<div class="hd"><div class="eyebrow">証券口座ごと</div><h1>IPO・分売</h1></div>`;
   if(!K.has){el.innerHTML=h+`<div class="empty">まだ口座の確認の記録がありません。<br>毎日12時と21時に自動で確認します。</div>`;return}
-  const show=K.rows.filter(x=>x.now==null||x.now>0||x.inn>0||x.my.length),zero=K.rows.filter(x=>!show.includes(x));
+  const show=K.rows.filter(x=>x.inn>0||x.diff||x.my.length),zero=K.rows.filter(x=>!show.includes(x));
   const sg=v=>`<span class="${cl(v)}">${pmY2(v)}</span>`;
   // 2026/11/26 ホームと同じカード形式（展開なし・口座のお金の内訳なし）
-  h+=`<div class="glass ht" style="margin:14px 16px 0"><div class="hk"><i style="background:#A78BFA"></i>残高の合計</div><div class="hv" style="font-size:26px">${Y(K.now)}</div>
-    <div class="hl"><span>入金額</span>${Y(K.inn)}</div><div class="hl"><span>変動</span>${sg(K.diff)}</div></div><div class="hg">`;
+  h+=`<div class="glass ht" style="margin:14px 16px 0"><div class="hk"><i style="background:#A78BFA"></i>IPO・PO・分売・優待クロスの損益</div><div class="hv" style="font-size:26px">${sg(K.diff)}</div>
+    <div class="hl"><span>入金額</span>${Y(K.inn)}</div></div><div class="hg">`;
   show.forEach(x=>{
-    h+=`<div class="glass ht"><div class="hk">${esc(x.n)}</div><div class="hv">${x.now!=null?Y(x.now):'—'}</div>
-      ${x.now==null?`<div class="hs">${esc(x.err||'まだ読めていません')}</div>`:`<div class="hl"><span>入金額</span>${Y(x.inn)}</div><div class="hl"><span>変動</span>${sg(x.diff)}</div>`}
+    h+=`<div class="glass ht"><div class="hk">${esc(x.n)}</div><div class="hv">${sg(x.diff)}</div>
+      <div class="hl"><span>入金額</span>${Y(x.inn)}</div>${x.stale?`<div class="hs">${esc(staleTx(x))}</div>`:''}
 </div>`});
   h+=`</div>`;
   if(zero.length)h+=`<div class="hupd" style="margin-top:10px">0円の口座：${esc(zero.map(x=>x.n).join('・'))}</div>`;
@@ -926,10 +933,10 @@ function atFmt(s){if(!s)return'';const d=new Date(String(s).replace(' ','T'));if
 let HOMEH='';
 function homeData(){
   const K=kzAcct(),fr=fxReal(),fx=fr?fxSum():0,fxIn=fr?(cfgNum('元金：GMOコイン')||0):0;
-  const rows=K.rows.map(x=>({n:x.n,now:x.now,inn:x.inn,diff:x.diff,err:x.err,my:x.my,cash:x.cash,stk:x.stk}));
+  const rows=K.rows.map(x=>({n:x.n,now:x.now,bal:x.bal,inn:x.inn,diff:x.diff,err:x.err,my:x.my,cash:x.cash,stk:x.stk,stale:x.stale,since:x.since}));
   if(fr||fxIn)rows.push({n:'FX',sub:'GMOコイン',fx:1,now:fxIn+fx,inn:fxIn,diff:fx});
   const ok=rows.filter(x=>x.now!=null);
-  const show=rows.filter(x=>!x.fx&&(x.now==null||x.now>0||x.inn>0||(x.my&&x.my.length))).sort((a,b)=>(b.inn||0)-(a.inn||0)||(b.now||0)-(a.now||0));
+  const show=rows.filter(x=>!x.fx&&(x.inn>0||x.diff||(x.my&&x.my.length))).sort((a,b)=>(b.inn||0)-(a.inn||0)||(b.now||0)-(a.now||0));
   const fxRow=rows.find(x=>x.fx)||null;
   const zero=rows.filter(x=>!show.includes(x));
   const inn=ok.reduce((a,x)=>a+(x.inn||0),0),gain=ok.reduce((a,x)=>a+(x.diff||0),0),now=ok.reduce((a,x)=>a+(x.now||0),0);
@@ -954,8 +961,8 @@ function renderTodo(){
   H.show.forEach((x,i)=>{
     const tap=`homeAcct(${H.rows.indexOf(x)})`;
     h+=`<button class="hrw" onclick="${tap}"><span class="hn">${esc(x.n)}${x.sub?`<em>${esc(x.sub)}</em>`:''}
-      <small>${x.now==null?esc(x.err||'まだ読めていません'):`入金 ${Y(x.inn)} → ${Y(x.now)}`}</small></span>
-      ${x.now==null?'<span class="hv2 mu">—</span>':`<span class="hv2 ${clS(x.diff)}">${pmY2(x.diff)}<small>${x.inn?pctS(x.diff,x.inn):''}</small></span>`}<span class="go">›</span></button>`});
+      <small${x.stale?' class="dn"':''}>${x.stale?esc(staleTx(x)):`入金 ${Y(x.inn)}`}</small></span>
+      <span class="hv2 ${clS(x.diff)}">${pmY2(x.diff)}<small>${x.inn?pctS(x.diff,x.inn):''}</small></span><span class="go">›</span></button>`});
   h+=`</div>`;
   if(H.zero.length)h+=`<div class="hupd" style="margin-top:8px">0円の口座：${esc(H.zero.map(x=>x.n).join('・'))}</div>`;
   if(h===HOMEH){fitHome();return}HOMEH=h;el.innerHTML=h;fitHome();
@@ -968,12 +975,13 @@ window.addEventListener('resize',fitHome);
 // 口座の行を押すと、その口座の中身（お金・特定口座の株）
 function homeAcct(i){const x=homeData().rows[i];if(!x)return;const Y=v=>'¥'+Math.round(v).toLocaleString('ja-JP');
   const my=(x.my||[]);
-  sheet(x.n,`<div class="dtot ${clS(x.diff)}">${x.now==null?'—':pmY2(x.diff)}<span style="font-size:15px;margin-left:8px">${x.now!=null&&x.inn?pctS(x.diff,x.inn):''}</span></div>
+  sheet(x.n,`<div class="dtot ${clS(x.diff)}">${pmY2(x.diff)}<span style="font-size:15px;margin-left:8px">${x.inn?pctS(x.diff,x.inn):''}</span></div>
     <div class="trr"><span class="nm">入金額</span><span class="pp">${Y(x.inn||0)}</span></div>
-    <div class="trr"><span class="nm">今の残高</span><span class="pp">${x.now==null?'—':Y(x.now)}</span></div>
+    <div class="trr"><span class="nm">今の残高</span><span class="pp">${x.bal==null?'—':Y(x.bal)}</span></div>
+    ${x.stale?`<div class="trr"><span class="nm dn">${esc(staleTx(x))}</span></div>`:''}
     ${x.cash!=null?`<div class="trr"><span class="nm">お金</span><span class="pp">${Y(x.cash)}</span></div>`:''}
     ${my.length?'<div class="cap" style="margin:14px 0 4px;font-weight:700">持っている株</div>'+my.map(h=>`<div class="trr"><span class="nm">${esc(h[3]||h[2])}<em>${esc([h[2],h[4]?h[4]+'株':''].filter(Boolean).join(' '))}</em></span><span class="pp ${clS(+h[8]||0)}">${h[7]!==''?Y(+h[7]):'—'}${h[8]!==''?`<small style="display:block;font-size:11px">${pmY2(+h[8])}</small>`:''}</span></div>`).join(''):''}
-    <div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">入金額は、設定の「証券口座」で変えられます。<br>NISAの株は入れていません。</div>`)}
+    <div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">変動は、フクリの取引（IPO・PO・分売・優待クロス）の損益だけです。入金・出金では動きません。<br>入金額は、設定の「証券口座」で変えられます。NISAの株は入れていません。</div>`)}
 // ---------- 株主優待（2026/11/26 ホームの右のタブ） ----------
 // Macのフクリが優待クロスの記録（yutai.json）を status.yutai で送る。権利付最終日の前＝クロス中、過ぎたら＝権利が取れた
 function renderYT(){
