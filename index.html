@@ -677,7 +677,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='76';
+const VERSION='77';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -830,7 +830,7 @@ function todoItems(rows){
   KDD.ipo.forEach(o=>{if(!mine[o.code])return;const d=Pd(o.data15||o.data9);if(!d)return;const n=Math.round((d-t0)/864e5);
     if(n>=0&&n<=3)it.push({t:`${n===0?'今日':n===1?'明日':(d.getMonth()+1)+'/'+d.getDate()} 18時に抽選`,s:`${o.data1||o.code}（${mine[o.code].join('・')}）。当選したら自動で購入まで進めます。`})});
   // お知らせ（2026/11/25）：Macのフクリが送ったプッシュ通知の記録。新しい順。見ただけでは消えない
-  (S.news||[]).slice().reverse().forEach(x=>it.push({n:1,k:'n:'+x.id,w:x.u?1:0,t:String(x.t||'').replace(/^フクリ[：:]?/,'')||'お知らせ',s:String(x.b||''),at:x.at}));
+  (S.news||[]).slice().reverse().filter(x=>x.c!=='lost'&&!/落選/.test(String(x.t||''))).forEach(x=>it.push({n:1,k:'n:'+x.id,w:x.u?1:0,c:x.c||'',t:String(x.t||'').replace(/^フクリ[：:]?/,'')||'お知らせ',s:String(x.b||''),at:x.at}));
   return it;
 }
 async function resume(b,jp){
@@ -1027,12 +1027,12 @@ function saveHid(){store.set('fk_hid',JSON.stringify(HID));store.set('fk_del',JS
 const KY=x=>x.k||x.t,vis=x=>!HID.includes(KY(x))&&!DEL.includes(KY(x)),hidd=x=>HID.includes(KY(x))&&!DEL.includes(KY(x));
 const nwAt=t=>{const m=String(t||'').match(/\d+-(\d+)-(\d+)T(\d+:\d+)/);return m?`${+m[1]}/${+m[2]} ${m[3]}`:''};
 function showTodo(){
-  const V=TODO.filter(vis),it=V.filter(x=>!x.n),nw=V.filter(x=>x.n),hn=TODO.filter(hidd).length;
+  const V=TODO.filter(vis),imp=x=>!x.n||x.w||x.c==='action'||x.c==='money',it=V.filter(imp),nw=V.filter(x=>!imp(x)),hn=TODO.filter(hidd).length;
   const row=x=>`<div class="lsw" data-k="${esc(KY(x))}"><div class="lsw-row"><div class="it ${x.w?'w':''}">${unread(x)?'<i class="ud"></i>':''}<div><div class="tt">${esc(x.t)}</div>${x.at?`<div class="ts" style="opacity:.7">${nwAt(x.at)}</div>`:''}<div class="ts">${brk(x.s)}</div></div>${x.b||''}</div></div></div>`;
   const un=V.filter(unread).length;
   sheet('今やること',(un?`<button class="readall" onclick="readAll()">すべて既読（${un}）</button><div style="clear:both"></div>`:'')+(it.length?`<div class="todo" id="todol">${it.map(row).join('')}</div>`
     :'<div class="ts" style="padding:10px 0">今やることはありません。<br>全部自動で進んでいます。</div>')
-    +(nw.length?`<div class="cap" style="margin:16px 0 6px;font-weight:700">お知らせ</div><div class="todo" id="newsl">${nw.map(row).join('')}</div>`:'')
+    +(nw.length?`<div class="cap" style="margin:16px 0 6px;font-weight:700">お知らせ<button class="readall" style="margin:-4px 0 0" onclick="delAllNews()">全部消す（${nw.length}）</button></div><div class="todo" id="newsl">${nw.map(row).join('')}</div>`:'')
     +(it.length||nw.length?'<div class="swhint">左にスワイプすると、非表示・削除ができます。</div>':'')
     +(hn?`<button class="hidlink" onclick="showHid()">非表示にした通知（${hn}件）</button>`:''));
   const acts={acts:[
@@ -1042,6 +1042,10 @@ function showTodo(){
   if($('#todol'))LSwipe($('#todol'),acts);
   if($('#newsl'))LSwipe($('#newsl'),acts);
 }
+// 2026/12/05 お知らせ（対応が要らないもの）を全部消す。対応が必要なもの（上の今やること）は残す
+function delAllNews(){const V=TODO.filter(vis).filter(x=>x.n&&!(x.w||x.c==='action'||x.c==='money'));if(!V.length)return;
+  if(!confirm(`お知らせ${V.length}件を消しますか？\n対応が必要なものは残します。`))return;
+  V.forEach(x=>{const k=KY(x);if(!DEL.includes(k))DEL.push(k);HID=HID.filter(y=>y!==k)});DEL=DEL.slice(-600);markRead(V.map(KY));saveHid();showTodo();toast(V.length+'件消しました')}
 function showHid(){
   const it=TODO.filter(hidd);
   sheet('非表示にした通知',it.length?`<div class="todo" id="hidl">${it.map(x=>`<div class="lsw" data-k="${esc(KY(x))}"><div class="lsw-row"><div class="it"><div><div class="tt" style="color:var(--sub)">${esc(x.t)}</div>${x.at?`<div class="ts" style="opacity:.7">${nwAt(x.at)}</div>`:''}<div class="ts">${brk(x.s)}</div></div><button class="btn s sub" data-t="${esc(KY(x))}" onclick="unhide(this.dataset.t)">戻す</button></div></div></div>`).join('')}</div>
