@@ -677,7 +677,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='77';
+const VERSION='78';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -830,7 +830,9 @@ function todoItems(rows){
   KDD.ipo.forEach(o=>{if(!mine[o.code])return;const d=Pd(o.data15||o.data9);if(!d)return;const n=Math.round((d-t0)/864e5);
     if(n>=0&&n<=3)it.push({t:`${n===0?'今日':n===1?'明日':(d.getMonth()+1)+'/'+d.getDate()} 18時に抽選`,s:`${o.data1||o.code}（${mine[o.code].join('・')}）。当選したら自動で購入まで進めます。`})});
   // お知らせ（2026/11/25）：Macのフクリが送ったプッシュ通知の記録。新しい順。見ただけでは消えない
-  (S.news||[]).slice().reverse().filter(x=>x.c!=='lost'&&!/落選/.test(String(x.t||''))).forEach(x=>it.push({n:1,k:'n:'+x.id,w:x.u?1:0,c:x.c||'',t:String(x.t||'').replace(/^フクリ[：:]?/,'')||'お知らせ',s:String(x.b||''),at:x.at}));
+  // 2026/12/05 同じ内容の重複を出さない：上の「入金」と同じ文のお知らせ、同じ題名・本文のお知らせは1つだけ
+  const mk=v=>String(v||'').normalize('NFKC').replace(/\s+/g,'').slice(0,60),seenN=new Set(money.map(mk));
+  (S.news||[]).slice().reverse().filter(x=>x.c!=='lost'&&!/落選/.test(String(x.t||''))).filter(x=>{const k1=mk(x.b),k2=mk(x.t)+'|'+k1;if(seenN.has(k1)||seenN.has(k2))return false;seenN.add(k2);return true}).forEach(x=>it.push({n:1,k:'n:'+x.id,w:x.u?1:0,c:x.c||'',t:String(x.t||'').replace(/^フクリ[：:]?/,'')||'お知らせ',s:String(x.b||''),at:x.at}));
   return it;
 }
 async function resume(b,jp){
