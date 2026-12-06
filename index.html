@@ -484,6 +484,26 @@ body[data-tab=pl] main,body[data-tab=fx] main{overflow:hidden!important}
 .readall:active{filter:brightness(.85)}
 .lsw.drag .lsw-acts button{transition:none}
 </style>
+<style id="apps-css">
+.ap-nums{display:flex;gap:8px;margin:10px 16px 0}.ap-num{flex:1;padding:10px 8px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);text-align:center;min-width:0}
+.ap-num b{display:block;font-size:24px;font-weight:800;color:#A78BFA;font-variant-numeric:tabular-nums;line-height:1.2}.ap-num span{font-size:11.5px;color:var(--sub);white-space:nowrap}
+.ap-todo{margin:12px 16px 0;padding:12px 14px;border-radius:14px;border:1px solid #A78BFA;background:rgba(167,139,250,.1)}.ap-tt{font-size:12px;font-weight:800;color:#A78BFA;margin-bottom:6px;letter-spacing:.04em}
+.ap-ti{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;padding:4px 0;line-height:1.45}.ap-ti span{min-width:0;overflow-wrap:anywhere}.ap-ti em{font-style:normal;font-size:10.5px;font-weight:800;color:#A78BFA;border:1px solid #A78BFA;border-radius:6px;padding:0 6px;flex:none}
+.ap-day{margin:16px 22px 6px;font-size:13px;font-weight:800;color:var(--sub)}.ap-g{margin:0 16px;display:flex;flex-direction:column;gap:8px}
+.ap-card{display:block;width:100%;text-align:left;color:inherit;font:inherit;padding:12px 14px;cursor:pointer;border-radius:14px}.ap-card:active{transform:scale(.98)}
+.ap-h{display:flex;align-items:center;gap:8px;min-width:0}.ap-h b{font-size:16px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-k{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:6px;flex:none;background:rgba(167,139,250,.16);color:#A78BFA}
+.ap-n{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-top:6px;font-weight:600}.ap-n em{font-style:normal;color:#A78BFA;font-weight:800;flex:none}.ap-n.mu{color:var(--mute)}
+.ap-cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.ap-c{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1.5px solid #A78BFA;color:#C9B8FF;animation:apin .4s cubic-bezier(.3,1.5,.5,1) both}.ap-c i{font-style:normal;font-size:10px;font-weight:800;opacity:.9}
+.ap-c.won,.ap-c.bought{background:#A78BFA;color:#0b0b10}.ap-c.sub{background:#A78BFA;color:#0b0b10;border-style:dashed;border-color:#fff}
+.ap-c.unk{border-color:var(--mute);color:var(--mute);background:rgba(255,255,255,.05);border-style:solid}
+@keyframes apin{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.ap-empty{margin:36px 22px 18px;text-align:center;font-size:15px;font-weight:700;color:var(--sub)}
+.ap-done{margin:20px 16px 0;padding:2px 0;border-radius:14px;overflow:hidden}.ap-done summary{list-style:none;cursor:pointer;padding:13px 16px;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.ap-done summary::-webkit-details-marker{display:none}.ap-done summary em{font-style:normal;color:var(--sub);font-weight:600}
+.ap-done .hn .ap-k{margin-left:6px;vertical-align:1px}
+.ap-dr{padding:9px 0;border-bottom:1px solid var(--line)}.ap-dt{display:flex;align-items:center;justify-content:space-between}.ap-ds{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.6}
+</style>
 </head>
 <body>
 <div class="sky"><i></i><i></i><i></i></div>
@@ -501,7 +521,7 @@ body[data-tab=pl] main,body[data-tab=fx] main{overflow:hidden!important}
 <nav class="glass" id="nav">
   <div class="blob" id="blob"></div>
   <button data-p="todo" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>ホーム</button>
-  <button data-p="yt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg>優待</button>
+  <button data-p="yt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg>申込</button>
   <button data-p="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>収支表</button>
   <button data-p="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
 </nav>
@@ -677,7 +697,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='78';
+const VERSION='79';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -984,24 +1004,50 @@ function homeAcct(i){const x=homeData().rows[i];if(!x)return;const Y=v=>'¥'+Mat
     ${x.cash!=null?`<div class="trr"><span class="nm">お金</span><span class="pp">${Y(x.cash)}</span></div>`:''}
     ${my.length?'<div class="cap" style="margin:14px 0 4px;font-weight:700">持っている株</div>'+my.map(h=>`<div class="trr"><span class="nm">${esc(h[3]||h[2])}<em>${esc([h[2],h[4]?h[4]+'株':''].filter(Boolean).join(' '))}</em></span><span class="pp ${clS(+h[8]||0)}">${h[7]!==''?Y(+h[7]):'—'}${h[8]!==''?`<small style="display:block;font-size:11px">${pmY2(+h[8])}</small>`:''}</span></div>`).join(''):''}
     <div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">変動は、フクリの取引（IPO・PO・分売・優待クロス）の損益だけです。入金・出金では動きません。<br>入金額は、設定の「証券口座」で変えられます。NISAの株は入れていません。</div>`)}
-// ---------- 株主優待（2026/11/26 ホームの右のタブ） ----------
-// Macのフクリが優待クロスの記録（yutai.json）を status.yutai で送る。権利付最終日の前＝クロス中、過ぎたら＝権利が取れた
+// ---------- 申込（2026/12/07 旧・株主優待タブを作り替え） ----------
 function renderYT(){
-  const el=$('#p-yt');if(!el)return;const Y=v=>'¥'+Math.round(v).toLocaleString('ja-JP');
-  const L=((((D&&D.status)||{}).yutai)||{}).list||[],td=ymd(new Date()),yr=String(new Date().getFullYear());
-  const net=x=>x.net!=null?+x.net:((+x.val||0)-(+x.cost||0));
-  const act=L.filter(x=>x.status==='ordered'&&String(x.last||'')>=td).sort((a,b)=>a.last<b.last?-1:1);
-  const got=L.filter(x=>x.status==='ordered'&&String(x.last||'')<td||x.status==='got').sort((a,b)=>a.last<b.last?1:-1);
-  const ty=L.filter(x=>x.status==='ordered'&&String(x.last||'').startsWith(yr)),tv=ty.reduce((a,x)=>a+(+x.val||0),0),tc=ty.reduce((a,x)=>a+(+x.cost||0),0),tn=ty.reduce((a,x)=>a+net(x),0);
-  const md2=s=>{const m=String(s||'').match(/\d+-(\d+)-(\d+)/);return m?`${+m[1]}/${+m[2]}`:''};
-  const row=(x,st)=>`<div class="hrw" style="cursor:default"><span class="hn">${esc(x.code)} ${esc(x.name||'')}<small>${md2(x.last)} 権利日・${esc(x.sh||100)}株・${st}</small></span><span class="hv2 ${clS(net(x))}">${pmY2(net(x))}<small class="mu">${x.val!=null?'価値 '+Y(+x.val):''}</small></span></div>`;
-  let h=`<div class="hd"><div class="eyebrow">フクリ</div><h1>株主優待</h1></div>
-   <div class="glass hhero"><div class="cap">今年の優待で得した額</div><div class="hbig ${clS(tn)}">${pmY2(tn)}</div>
-   <div class="hsub">優待の価値 ${Y(tv)}<span class="ar">−</span>コスト ${Y(tc)}</div></div>`;
-  h+=`<div class="cap hcap">クロス中（${act.length}件）</div>`+(act.length?`<div class="glass hlist">${act.map(x=>row(x,'クロス中')).join('')}</div>`:'<div class="hupd" style="text-align:left;margin:4px 20px 0">今クロスしている銘柄はありません。<br>楽天で、得が500円以上の銘柄を自動でクロスします。</div>');
-  if(got.length)h+=`<div class="cap hcap">権利が取れた（${got.length}件）</div><div class="glass hlist">${got.slice(0,6).map(x=>row(x,'届くのは2〜3か月後')).join('')}</div>`;
-  h+=`<div class="hupd">価値はみんかぶの優待換算額です。<br>設定タブ「優待価値：コード」で上書きできます。</div>`;
-  el.innerHTML=h;
+ const el=$('#p-yt');if(!el)return;
+ const A=((D&&D.status)||{}).apps,WDN='日月火水木金土',td=ymd(new Date());
+ const Y=v=>'¥'+Math.abs(Math.round(v)).toLocaleString('ja-JP');
+ const dl=s=>{const m=String(s||'').match(/(\d+)-(\d+)-(\d+)/);if(!m)return '';return `${+m[2]}/${+m[3]}(${WDN[new Date(+m[1],+m[2]-1,+m[3]).getDay()]})`};
+ const rel=s=>{if(s===td)return '今日';const t=new Date();t.setDate(t.getDate()+1);return s===ymd(t)?'明日':dl(s)};
+ let h=`<div class="hd"><div class="eyebrow">フクリ</div><h1>申込</h1></div>`;
+ if(!A||A.err||!A.cards){el.innerHTML=h+`<div class="hupd" style="text-align:left;margin:14px 22px 0">申込の状況は、次の確認（12時・21時）のあとに出ます。</div>`;return}
+ window.__APPS=A.cards;const C=A.cards;
+ h+=`<div class="ap-nums">${[['抽選待ち',A.n.wait],['当選・購入',A.n.won],['売り待ち',A.n.sell]].map(x=>`<div class="ap-num"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>`;
+ if((A.todo||[]).length)h+=`<div class="ap-todo"><div class="ap-tt">対応が必要</div>${A.todo.map(t=>`<div class="ap-ti"><span>${esc(t.t)}</span>${t.auto?'<em>自動</em>':''}</div>`).join('')}</div>`;
+ const kt=k=>`<span class="ap-k ap-${k==='IPO'?'i':k==='PO'?'p':'b'}">${esc(k)}</span>`;
+ const LB={won:'当選',sub:'補欠',bought:'購入済',unk:'結果未確認'};
+ const chip=c=>`<span class="ap-c ${c.s}">${esc(c.b)}${LB[c.s]?`<i>${LB[c.s]}</i>`:''}</span>`;
+ const card=(c,i)=>`<button class="ap-card glass" onclick="showApp(${i})"><div class="ap-h"><b>${esc(c.name)}</b>${kt(c.kind)}</div>${c.next?`<div class="ap-n"><span>${esc(c.next.x)}</span><em>${esc(c.next.t||'')}</em></div>`:`<div class="ap-n mu">${c.unk?'結果が記録されていません':'日程は分かり次第出ます'}</div>`}<div class="ap-cs">${c.chips.map(chip).join('')}</div></button>`;
+ if(!C.length){
+  h+=`<div class="ap-empty">今申し込んでいるものはありません。</div>`;
+  if((A.plan||[]).length)h+=`<div class="cap hcap">次の予定</div><div class="glass hlist">${A.plan.map(p=>`<div class="hrw" style="cursor:default"><span class="hn">${esc(p.n)}<small>分売 ${dl(p.d)}${p.e&&p.e!==p.d?'〜'+dl(p.e):''}</small></span></div>`).join('')}</div>`;
+ }else{
+  const g={};C.forEach((c,i)=>{const k=c.next?c.next.d:(c.unk?'z2':'z1');(g[k]=g[k]||[]).push(card(c,i))});
+  h+=`<div class="cap hcap">これから</div>`+Object.keys(g).sort().map(k=>`<div class="ap-day">${k==='z1'?'日程は分かり次第':k==='z2'?'結果未確認':rel(k)+(rel(k).includes('/')?'':' '+dl(k))}</div><div class="trl ap-g">${g[k].join('')}</div>`).join('');
+ }
+ const D2=A.done||[];
+ h+=`<details class="ap-done glass"><summary>終わったもの（直近30日）<em>${D2.length}件</em></summary>${D2.length?D2.map(x=>`<div class="hrw" style="cursor:default"><span class="hn">${esc(x.n)}${kt(x.k)}<small>${dl(x.d)} ${esc((x.b||[]).join('・'))}</small></span><span class="hv2 ${x.y==null?'':clS(x.y)}">${x.y==null?'—':pmY2(x.y)}<small class="mu">${x.est&&x.y!=null?'目安':''}</small></span></div>`).join(''):'<div class="hupd" style="text-align:left;padding:8px 16px">まだありません。</div>'}</details>`;
+ el.innerHTML=h;
+}
+function showApp(i){
+ const c=(window.__APPS||[])[i];if(!c)return;const WDN='日月火水木金土';
+ const Y=v=>'¥'+Math.abs(Math.round(v)).toLocaleString('ja-JP');
+ const dl=s=>{const m=String(s||'').match(/(\d+)-(\d+)-(\d+)/);return m?`${+m[2]}/${+m[3]}(${WDN[new Date(+m[1],+m[2]-1,+m[3]).getDay()]})`:''};
+ const LB={wait:'申込済み',won:'当選',sub:'補欠',bought:'購入済み',unk:'結果未確認'};
+ let h=c.chips.map(x=>`<div class="ap-dr"><div class="ap-dt"><b>${esc(x.b)}</b><span class="ap-c ${x.s}">${LB[x.s]||''}</span></div><div class="ap-ds">${x.q}株${(x.ev||[]).map(e=>`<br>${dl(e.d)} ${esc(e.t||'')} ${esc(e.x)}`).join('')}</div></div>`).join('');
+ const row=(a,b,cl)=>`<div class="trr"><span class="nm">${a}</span><span class="pp ${cl||''}">${b}</span></div>`;
+ h+='<div class="cap" style="margin:14px 0 4px;font-weight:700">銘柄の情報</div>';
+ if(c.rng)h+=row('仮条件',esc(c.rng));
+ if(c.pr)h+=row(c.rng?'想定の価格':'価格',Y(c.pr));
+ if(c.est)h+=row('予想初値',Y(c.est));
+ if(c.gain!=null)h+=row('得の予想',(c.good?'得する予想':'得しない予想')+'（'+(c.gain>=0?'+':'−')+Y(c.gain)+'）',c.good?'up':'dn');
+ else if(c.kind!=='分売')h+=row('得の予想','予想なし');
+ if(c.rank)h+=row('ランク',esc(c.rank));
+ if(c.lot)h+=row('抽選日',dl(c.lot));
+ if(c.lst)h+=row('上場日',dl(c.lst));
+ sheet(c.name+'　'+c.kind,h);
 }
 // 配当金（2026/11/21）：楽天・SBIなどの配当金の履歴を毎晩読んで、今年の合計と累計を出す。NISAで持っている株の分も入る
 function divRow(V){const sg=v=>`<span class="${v<0?'dn':'up'}">${pm(v)}</span>`;
