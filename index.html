@@ -491,9 +491,10 @@ body[data-tab=pl] main,body[data-tab=fx] main{overflow:hidden!important}
 .ap-seg button b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:inherit}
 .ap-seg button.on{color:#A78BFA}
 .ap-pill{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;border-radius:10px;background:color-mix(in srgb,#A78BFA 20%,var(--glass2));box-shadow:0 0 0 1px color-mix(in srgb,#A78BFA 45%,transparent);transition:transform .35s cubic-bezier(.2,.9,.25,1.1),width .35s}
-.ap-pager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-top:2px;transition:height .25s;align-items:flex-start}
+.ap-pager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-top:2px;align-items:flex-start;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .ap-pager::-webkit-scrollbar{display:none}
-.ap-pg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;min-width:0;padding-bottom:4px}
+.ap-pg{flex:0 0 100%;scroll-snap-align:start;min-width:0;padding-bottom:4px;contain:layout paint}
+#p-yt .ap-c{animation:none}#p-yt.page.on>.ap-pager{animation:none}
 .ap-gh{display:flex;align-items:baseline;gap:8px;margin:10px 22px 4px;font-size:12px;color:var(--sub);min-width:0}
 .ap-gh b{color:var(--ink);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.ap-gh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ap-list{margin:0 16px;padding:0 12px;border-radius:13px}
@@ -721,7 +722,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='80';
+const VERSION='81';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1037,6 +1038,7 @@ function renderYT(){
  const rel=s=>{if(s===td)return '今日';const t=new Date();t.setDate(t.getDate()+1);return s===ymd(t)?'明日':dl(s)};
  let h=`<div class="hd"><div class="eyebrow">フクリ</div><h1>申込</h1></div>`;
  if(!A||A.err||!A.cards){el.innerHTML=h+`<div class="hupd" style="text-align:left;margin:14px 22px 0">申込の状況は、次の確認（12時・21時）のあとに出ます。</div>`;return}
+ const SIG=JSON.stringify([A.cards,A.done,A.todo,A.plan,td]);if(el.__sig===SIG&&$('#appg'))return;el.__sig=SIG;
  window.__APPS=A.cards;const C=A.cards,D2=A.done||[];
  if((A.todo||[]).length)h+=`<div class="ap-todo"><div class="ap-tt">対応が必要</div>${A.todo.map(t=>`<div class="ap-ti"><span>${esc(t.t)}</span>${t.auto?'<em>自動</em>':''}</div>`).join('')}</div>`;
  // 口座ごとの状態で箱に分ける（1銘柄が2つの箱に出ることもある）
@@ -1070,9 +1072,9 @@ function renderYT(){
  h+=`<div class="ap-pager" id="appg">${keys.map(k=>`<div class="ap-pg" data-k="${k}">${page(k)}</div>`).join('')}</div>`;
  el.innerHTML=h;
  const pg=$('#appg');requestAnimationFrame(()=>{pg.scrollLeft=keys.indexOf(APSEG)*pg.clientWidth;apPill(false)});
- let tm=null;pg.addEventListener('scroll',()=>{const i=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth)),k=keys[i];
-   if(k&&k!==APSEG){APSEG=k;store.set('fk_apseg',k);document.querySelectorAll('#apseg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));apPill(true)}
-   clearTimeout(tm);tm=setTimeout(apFit,120)},{passive:true});
+ let tm=null,rq=0;pg.addEventListener('scroll',()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const i=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth)),k=keys[i];
+   if(k&&k!==APSEG){APSEG=k;store.set('fk_apseg',k);document.querySelectorAll('#apseg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));apPill(true)}});
+   clearTimeout(tm);tm=setTimeout(apFit,180)},{passive:true});
  apFit();
  if(window.ResizeObserver){if(window.__apRO)window.__apRO.disconnect();let lw=0;window.__apRO=new ResizeObserver(()=>{if(pg.clientWidth&&pg.clientWidth!==lw){lw=pg.clientWidth;pg.scrollLeft=['wait','won','sell','done'].indexOf(APSEG)*lw;apPill(false);apFit()}});window.__apRO.observe(pg)}
 }
@@ -1080,7 +1082,9 @@ function apGo(k){const pg=$('#appg');if(!pg)return;const i=['wait','won','sell',
 function apPill(anim){const sg=$('#apseg');if(!sg)return;const b=sg.querySelector('button.on'),p=sg.querySelector('.ap-pill');if(!b||!p)return;
  p.style.transition=anim?'':'none';p.style.width=b.offsetWidth+'px';p.style.transform=`translateX(${b.offsetLeft-3}px)`}
 // 今の箱の高さに合わせる（短い箱のときに下に空白が出ないように）
-function apFit(){const pg=$('#appg');if(!pg)return;const i=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth)),c=pg.children[i];if(c)pg.style.height=c.scrollHeight+'px'}
+function apFit(){const pg=$('#appg');if(!pg)return;const i=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth)),c=pg.children[i];if(!c)return;
+ const m=$('#main'),nv=$('#nav'),top=pg.getBoundingClientRect().top+(m?m.scrollTop:0),bot=nv?nv.getBoundingClientRect().top:innerHeight;
+ const h=Math.max(c.scrollHeight,Math.round(bot-top-8))+'px';if(pg.style.height!==h)pg.style.height=h}
 function showApp(i){
  const c=(window.__APPS||[])[i];if(!c)return;const WDN='日月火水木金土';
  const Y=v=>'¥'+Math.abs(Math.round(v)).toLocaleString('ja-JP');
