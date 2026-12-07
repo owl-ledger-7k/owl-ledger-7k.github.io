@@ -483,6 +483,30 @@ body[data-tab=pl] main,body[data-tab=fx] main{overflow:hidden!important}
 .readall{float:right;margin:-2px 0 6px;padding:6px 12px;border:0;border-radius:999px;background:rgba(167,139,250,.18);color:#C4B5FD;font:700 12.5px inherit}
 .readall:active{filter:brightness(.85)}
 .lsw.drag .lsw-acts button{transition:none}
+
+/* 申込タブ（v80）：4つの箱を左右で切り替え */
+#p-yt .ap-todo{margin:8px 16px 0;padding:8px 12px}#p-yt .ap-tt{font-size:11px;margin-bottom:2px}#p-yt .ap-ti{font-size:13px;padding:2px 0;line-height:1.4}
+.ap-seg{position:relative;display:flex;margin:10px 16px 0;padding:3px;border-radius:13px;background:var(--line)}
+.ap-seg button{position:relative;z-index:1;flex:1;border:0;background:none;color:var(--sub);font:700 12px/1 inherit;padding:7px 0;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:color .25s}
+.ap-seg button b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:inherit}
+.ap-seg button.on{color:#A78BFA}
+.ap-pill{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;border-radius:10px;background:color-mix(in srgb,#A78BFA 20%,var(--glass2));box-shadow:0 0 0 1px color-mix(in srgb,#A78BFA 45%,transparent);transition:transform .35s cubic-bezier(.2,.9,.25,1.1),width .35s}
+.ap-pager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-top:2px;transition:height .25s;align-items:flex-start}
+.ap-pager::-webkit-scrollbar{display:none}
+.ap-pg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;min-width:0;padding-bottom:4px}
+.ap-gh{display:flex;align-items:baseline;gap:8px;margin:10px 22px 4px;font-size:12px;color:var(--sub);min-width:0}
+.ap-gh b{color:var(--ink);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.ap-gh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-list{margin:0 16px;padding:0 12px;border-radius:13px}
+.ap-row{display:flex;align-items:center;gap:6px;width:100%;text-align:left;color:inherit;font:inherit;background:none;border:0;border-top:1px solid var(--line);padding:7px 0;cursor:pointer;min-width:0}
+.ap-row:first-child{border-top:0}.ap-row:active{opacity:.6}.ap-row.nb{cursor:default;display:block}
+.ap-row>b{font-size:14px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-row .ap-cs{display:flex;gap:4px;flex:none;margin:0 0 0 auto;flex-wrap:nowrap}
+.ap-row .ap-c{font-size:10.5px;padding:1px 7px;border-width:1.2px}.ap-c.more{border-color:var(--mute);color:var(--sub)}
+.ap-r1{display:flex;align-items:center;gap:6px;min-width:0}.ap-r1>b{font-size:14px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-w{margin-left:auto;flex:none;font-size:12px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}.ap-w b{color:var(--ink);font-weight:800}
+.ap-w.up b{color:var(--up)}.ap-w.dn b{color:var(--dn)}
+.ap-r2{display:flex;gap:6px;margin-top:3px}.ap-x{font-size:11.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-pg .ap-empty{margin:18px 16px;text-align:center}
 </style>
 <style id="apps-css">
 .ap-nums{display:flex;gap:8px;margin:10px 16px 0}.ap-num{flex:1;padding:10px 8px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);text-align:center;min-width:0}
@@ -697,7 +721,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='79';
+const VERSION='80';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1005,32 +1029,58 @@ function homeAcct(i){const x=homeData().rows[i];if(!x)return;const Y=v=>'¥'+Mat
     ${my.length?'<div class="cap" style="margin:14px 0 4px;font-weight:700">持っている株</div>'+my.map(h=>`<div class="trr"><span class="nm">${esc(h[3]||h[2])}<em>${esc([h[2],h[4]?h[4]+'株':''].filter(Boolean).join(' '))}</em></span><span class="pp ${clS(+h[8]||0)}">${h[7]!==''?Y(+h[7]):'—'}${h[8]!==''?`<small style="display:block;font-size:11px">${pmY2(+h[8])}</small>`:''}</span></div>`).join(''):''}
     <div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">変動は、フクリの取引（IPO・PO・分売・優待クロス）の損益だけです。入金・出金では動きません。<br>入金額は、設定の「証券口座」で変えられます。NISAの株は入れていません。</div>`)}
 // ---------- 申込（2026/12/07 旧・株主優待タブを作り替え） ----------
+let APSEG=(()=>{const v=store.get('fk_apseg');return ['wait','won','sell','done'].includes(v)?v:''})();
 function renderYT(){
  const el=$('#p-yt');if(!el)return;
  const A=((D&&D.status)||{}).apps,WDN='日月火水木金土',td=ymd(new Date());
- const Y=v=>'¥'+Math.abs(Math.round(v)).toLocaleString('ja-JP');
  const dl=s=>{const m=String(s||'').match(/(\d+)-(\d+)-(\d+)/);if(!m)return '';return `${+m[2]}/${+m[3]}(${WDN[new Date(+m[1],+m[2]-1,+m[3]).getDay()]})`};
  const rel=s=>{if(s===td)return '今日';const t=new Date();t.setDate(t.getDate()+1);return s===ymd(t)?'明日':dl(s)};
  let h=`<div class="hd"><div class="eyebrow">フクリ</div><h1>申込</h1></div>`;
  if(!A||A.err||!A.cards){el.innerHTML=h+`<div class="hupd" style="text-align:left;margin:14px 22px 0">申込の状況は、次の確認（12時・21時）のあとに出ます。</div>`;return}
- window.__APPS=A.cards;const C=A.cards;
- h+=`<div class="ap-nums">${[['抽選待ち',A.n.wait],['当選・購入',A.n.won],['売り待ち',A.n.sell]].map(x=>`<div class="ap-num"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>`;
+ window.__APPS=A.cards;const C=A.cards,D2=A.done||[];
  if((A.todo||[]).length)h+=`<div class="ap-todo"><div class="ap-tt">対応が必要</div>${A.todo.map(t=>`<div class="ap-ti"><span>${esc(t.t)}</span>${t.auto?'<em>自動</em>':''}</div>`).join('')}</div>`;
+ // 口座ごとの状態で箱に分ける（1銘柄が2つの箱に出ることもある）
+ const BX={wait:['wait','unk'],won:['won','sub'],sell:['bought']};
+ const G={wait:[],won:[],sell:[]};
+ C.forEach((c,i)=>{for(const k in BX){const ch=c.chips.filter(x=>BX[k].includes(x.s));if(!ch.length)continue;
+   const ev=[];ch.forEach(x=>(x.ev||[]).forEach(e=>ev.push(e)));ev.sort((p,q)=>(p.d||'').localeCompare(q.d||''));
+   const nx=ev.find(e=>e.d>=td)||ev[0]||null;G[k].push({c,i,ch,nx})}});
+ for(const k in G)G[k].sort((p,q)=>((p.nx&&p.nx.d)||'9').localeCompare((q.nx&&q.nx.d)||'9'));
+ const LAB={wait:'結果待ち',won:'当選',sell:'売り待ち',done:'終わった'};
+ const cnt={wait:G.wait.length,won:G.won.length,sell:G.sell.length,done:D2.length};
+ const keys=['wait','won','sell','done'];
+ if(!APSEG)APSEG=cnt.won?'won':cnt.sell?'sell':'wait';
  const kt=k=>`<span class="ap-k ap-${k==='IPO'?'i':k==='PO'?'p':'b'}">${esc(k)}</span>`;
  const LB={won:'当選',sub:'補欠',bought:'購入済',unk:'結果未確認'};
- const chip=c=>`<span class="ap-c ${c.s}">${esc(c.b)}${LB[c.s]?`<i>${LB[c.s]}</i>`:''}</span>`;
- const card=(c,i)=>`<button class="ap-card glass" onclick="showApp(${i})"><div class="ap-h"><b>${esc(c.name)}</b>${kt(c.kind)}</div>${c.next?`<div class="ap-n"><span>${esc(c.next.x)}</span><em>${esc(c.next.t||'')}</em></div>`:`<div class="ap-n mu">${c.unk?'結果が記録されていません':'日程は分かり次第出ます'}</div>`}<div class="ap-cs">${c.chips.map(chip).join('')}</div></button>`;
- if(!C.length){
-  h+=`<div class="ap-empty">今申し込んでいるものはありません。</div>`;
-  if((A.plan||[]).length)h+=`<div class="cap hcap">次の予定</div><div class="glass hlist">${A.plan.map(p=>`<div class="hrw" style="cursor:default"><span class="hn">${esc(p.n)}<small>分売 ${dl(p.d)}${p.e&&p.e!==p.d?'〜'+dl(p.e):''}</small></span></div>`).join('')}</div>`;
- }else{
-  const g={};C.forEach((c,i)=>{const k=c.next?c.next.d:(c.unk?'z2':'z1');(g[k]=g[k]||[]).push(card(c,i))});
-  h+=`<div class="cap hcap">これから</div>`+Object.keys(g).sort().map(k=>`<div class="ap-day">${k==='z1'?'日程は分かり次第':k==='z2'?'結果未確認':rel(k)+(rel(k).includes('/')?'':' '+dl(k))}</div><div class="trl ap-g">${g[k].join('')}</div>`).join('');
- }
- const D2=A.done||[];
- h+=`<details class="ap-done glass"><summary>終わったもの（直近30日）<em>${D2.length}件</em></summary>${D2.length?D2.map(x=>`<div class="hrw" style="cursor:default"><span class="hn">${esc(x.n)}${kt(x.k)}<small>${dl(x.d)} ${esc((x.b||[]).join('・'))}</small></span><span class="hv2 ${x.y==null?'':clS(x.y)}">${x.y==null?'—':pmY2(x.y)}<small class="mu">${x.est&&x.y!=null?'目安':''}</small></span></div>`).join(''):'<div class="hupd" style="text-align:left;padding:8px 16px">まだありません。</div>'}</details>`;
+ const chip=c=>`<span class="ap-c ${c.s}">${esc(c.b)}${LB[c.s]&&c.s!=='bought'&&c.s!=='won'?`<i>${LB[c.s]}</i>`:''}</span>`;
+ const when=n=>n?`<b>${rel(n.d)}</b>${n.t?' '+esc(n.t):''}`:'';
+ const chs=L=>{const v=L.length>4?L.slice(0,3):L;return v.map(chip).join('')+(L.length>4?`<span class="ap-c more">+${L.length-3}</span>`:'')};
+ const row=o=>`<button class="ap-row" onclick="showApp(${o.i})"><b>${esc(o.c.name)}</b>${kt(o.c.kind)}<span class="ap-cs">${chs(o.ch)}</span></button>`;
+ const grp=L=>{const g=[];L.forEach(o=>{const n=o.nx,k=n?n.d+'|'+(n.t||'')+'|'+n.x:(o.ch.some(x=>x.s==='unk')?'~unk':'~none');let G0=g.find(x=>x.k===k);if(!G0){G0={k,n,L:[]};g.push(G0)}G0.L.push(o)});
+   return g.map(G0=>`<div class="ap-gh">${G0.n?`<b>${rel(G0.n.d)}${G0.n.t?' '+esc(G0.n.t):''}</b><span>${esc(G0.n.x)}</span>`:`<b>${G0.k==='~unk'?'結果未確認':'日程未定'}</b><span>${G0.k==='~unk'?'結果が記録されていません':'分かり次第出ます'}</span>`}</div><div class="glass ap-list">${G0.L.map(row).join('')}</div>`).join('')};
+ const emp={wait:'結果待ちはありません',won:'当選・補欠はありません',sell:'売り待ちはありません',done:'直近30日に終わったものはありません'};
+ const page=k=>{
+   if(k==='done')return D2.length?`<div class="glass ap-list">${D2.map(x=>`<div class="ap-row nb"><div class="ap-r1"><b>${esc(x.n)}</b>${kt(x.k)}<span class="ap-w ${x.y==null?'':clS(x.y)}"><b>${x.y==null?'—':pmY2(x.y)}</b></span></div><div class="ap-r2"><span class="ap-x">${dl(x.d)} ${esc((x.b||[]).join('・'))}</span>${x.est&&x.y!=null?'<span class="ap-x">目安</span>':''}</div></div>`).join('')}</div>`:`<div class="ap-empty">${emp[k]}</div>`;
+   const L=G[k];
+   if(!L.length){let e=`<div class="ap-empty">${emp[k]}</div>`;
+     if(k==='wait'&&!C.length&&(A.plan||[]).length)e+=`<div class="cap hcap">次の予定</div><div class="glass ap-list">${A.plan.map(p=>`<div class="ap-row nb"><div class="ap-r1"><b>${esc(p.n)}</b>${kt('分売')}<span class="ap-w">${dl(p.d)}${p.e&&p.e!==p.d?'〜':''}</span></div></div>`).join('')}</div>`;
+     return e}
+   return grp(L)};
+ h+=`<div class="ap-seg" id="apseg"><i class="ap-pill"></i>${keys.map(k=>`<button data-k="${k}" class="${APSEG===k?'on':''}" onclick="apGo('${k}')">${LAB[k]}<b>${cnt[k]}</b></button>`).join('')}</div>`;
+ h+=`<div class="ap-pager" id="appg">${keys.map(k=>`<div class="ap-pg" data-k="${k}">${page(k)}</div>`).join('')}</div>`;
  el.innerHTML=h;
+ const pg=$('#appg');requestAnimationFrame(()=>{pg.scrollLeft=keys.indexOf(APSEG)*pg.clientWidth;apPill(false)});
+ let tm=null;pg.addEventListener('scroll',()=>{const i=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth)),k=keys[i];
+   if(k&&k!==APSEG){APSEG=k;store.set('fk_apseg',k);document.querySelectorAll('#apseg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));apPill(true)}
+   clearTimeout(tm);tm=setTimeout(apFit,120)},{passive:true});
+ apFit();
+ if(window.ResizeObserver){if(window.__apRO)window.__apRO.disconnect();let lw=0;window.__apRO=new ResizeObserver(()=>{if(pg.clientWidth&&pg.clientWidth!==lw){lw=pg.clientWidth;pg.scrollLeft=['wait','won','sell','done'].indexOf(APSEG)*lw;apPill(false);apFit()}});window.__apRO.observe(pg)}
 }
+function apGo(k){const pg=$('#appg');if(!pg)return;const i=['wait','won','sell','done'].indexOf(k);pg.scrollTo({left:i*pg.clientWidth,behavior:'smooth'})}
+function apPill(anim){const sg=$('#apseg');if(!sg)return;const b=sg.querySelector('button.on'),p=sg.querySelector('.ap-pill');if(!b||!p)return;
+ p.style.transition=anim?'':'none';p.style.width=b.offsetWidth+'px';p.style.transform=`translateX(${b.offsetLeft-3}px)`}
+// 今の箱の高さに合わせる（短い箱のときに下に空白が出ないように）
+function apFit(){const pg=$('#appg');if(!pg)return;const i=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth)),c=pg.children[i];if(c)pg.style.height=c.scrollHeight+'px'}
 function showApp(i){
  const c=(window.__APPS||[])[i];if(!c)return;const WDN='日月火水木金土';
  const Y=v=>'¥'+Math.abs(Math.round(v)).toLocaleString('ja-JP');
