@@ -722,7 +722,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='81';
+const VERSION='82';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -820,11 +820,13 @@ function kzAcct(){
   const rows=sum.filter(r=>r[0]&&r[0]!=='楽天銀行'&&!/^合計/.test(String(r[0]))).map(r=>{
     const c=N(r[1]),t=N(r[3]),st=N(r[2]),my=hs.filter(h=>h[0]===r[0]);
     const stk=my.reduce((a,h)=>a+(N(h[7])||0),0),c2=t!=null&&st!=null?t-st:c;
-    const now=c2!=null||stk?(c2||0)+stk:null,inn=cfgNum('元金：'+(KZCFG[r[0]]||r[0]))||0;
+    const now=c2!=null||stk?(c2||0)+stk:null;
     const d=tD(r[5]);if(d&&(!last||d>last))last=d;
     // 2026/11/29 変動＝フクリの取引（IPO・PO・分売・優待クロス）の損益だけ。入金・出金・NISAの売却では動かない
     const chg=+((BK().chg||{})[String(r[0])]||0),unr=my.reduce((a,h)=>a+(N(h[8])||0),0),yt=String(r[0])==='楽天'?ytNet():0;
     const diff=chg+unr+yt;
+    // 2026/12/08 入金額は口座の実際の残高から自動で出す（入金額＝今の残高−フクリの損益）。入出金がその日のうちに反映される。残高が読めない時だけ設定の値
+    const inn=now!=null?now-diff:(cfgNum('元金：'+(KZCFG[r[0]]||r[0]))||0);
     return{n:String(r[0]),cash:c2,stk,now:inn+diff,bal:now,inn,diff,my,d,err:String(r[6]||'')}});
   rows.forEach(x=>{x.stale=!!x.err||!!(last&&x.d&&last-x.d>2*36e5);x.since=x.d?kzAt(x.d):''});
   return{rows,last,now:rows.reduce((a,x)=>a+x.now,0),inn:rows.reduce((a,x)=>a+x.inn,0),diff:rows.reduce((a,x)=>a+x.diff,0),has:rows.length>0}}
@@ -1028,7 +1030,7 @@ function homeAcct(i){const x=homeData().rows[i];if(!x)return;const Y=v=>'¥'+Mat
     ${x.stale?`<div class="trr"><span class="nm dn">${esc(staleTx(x))}</span></div>`:''}
     ${x.cash!=null?`<div class="trr"><span class="nm">お金</span><span class="pp">${Y(x.cash)}</span></div>`:''}
     ${my.length?'<div class="cap" style="margin:14px 0 4px;font-weight:700">持っている株</div>'+my.map(h=>`<div class="trr"><span class="nm">${esc(h[3]||h[2])}<em>${esc([h[2],h[4]?h[4]+'株':''].filter(Boolean).join(' '))}</em></span><span class="pp ${clS(+h[8]||0)}">${h[7]!==''?Y(+h[7]):'—'}${h[8]!==''?`<small style="display:block;font-size:11px">${pmY2(+h[8])}</small>`:''}</span></div>`).join(''):''}
-    <div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">変動は、フクリの取引（IPO・PO・分売・優待クロス）の損益だけです。入金・出金では動きません。<br>入金額は、設定の「証券口座」で変えられます。NISAの株は入れていません。</div>`)}
+    <div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">変動は、フクリの取引（IPO・PO・分売・優待クロス）の損益だけです。入金・出金では動きません。<br>入金額は、口座の残高（12時・21時に読み取り）からフクリの損益を引いて自動で出しています。NISAの株は入れていません。</div>`)}
 // ---------- 申込（2026/12/07 旧・株主優待タブを作り替え） ----------
 let APSEG=(()=>{const v=store.get('fk_apseg');return ['wait','won','sell','done'].includes(v)?v:''})();
 function renderYT(){
@@ -1115,7 +1117,7 @@ function showDiv(){const V=((D&&D.status)||{}).div||{},L=(V.list||[]).slice().re
 function showAcct(){const A=acct();
   sheet('証券口座ごと',`<div class="cash">${A.map(a=>`<div class="it"><div><div style="font-weight:700">${a.b}</div><div style="font-size:12px;color:var(--sub)">${a.inn==null?(a.b==='楽天'||!AUTO.includes(a.b)?'設定の証券口座で金額を入れてください':'次の確認のあとに出ます'):'入れた額 '+yen(a.inn)+'円'}</div></div>
      <div style="text-align:right"><b style="font-size:17px">${a.now==null?'—':yen(a.now)+'円'}</b><div style="font-size:12.5px;font-weight:700">${a.inn==null?'':gainLine(a.pl,a.inn)}</div></div></div>`).join('')}</div>
-   <div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">フクリで使っている分だけの金額です。<br>入金額は、設定の「証券口座」で変えられます。</div>`)}
+   <div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">フクリで使っている分だけの金額です。<br>入金額は、口座の残高から自動で出しています。</div>`)}
 let TODO=[];
 // 今やること：左スワイプで「非表示」「削除」（LINE風・共通部品LSwipe。2026/11/25）。見ただけでは消えない。
 // 非表示＝下の「非表示にした通知」から見られて元に戻せる。削除＝この端末から消す（戻せない）
