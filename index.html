@@ -285,6 +285,14 @@ main{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-s
 .hrw .hn small{display:block;font-size:12px;color:var(--sub);font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hrw .hv2{text-align:right;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.hrw .hv2 small{display:block;font-size:12px;font-weight:700;margin-top:2px}
 .hrw .go{color:var(--mute);font-size:18px;flex:none}
+/* 2026/12/08 v83 ホームのFXに型ごとの一覧 */
+.hkt{display:flex;align-items:center;gap:8px;width:100%;padding:6px 16px 6px 28px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hkt:active{background:var(--line)}
+.hkt .kn{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hkt .kn small{font-size:11px;color:var(--sub);font-weight:500;margin-left:6px;font-variant-numeric:tabular-nums}
+.hkt .kv{text-align:right;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hkt .kv small{font-size:11px;font-weight:700;margin-left:5px}
+#p-todo.c2 .hkt .kn small{display:none}#p-todo.c3 .hkt{padding:3px 14px 3px 24px}
 /* 2026/11/26 点滅をやめる：表示中のページを読み直しても、動きをもう一度出さない */
 .page.calm>*,.page.calm .todo .it,.page.calm .lsw,.page.calm .hbell .badge,.page.calm .hrw{animation:none!important}
 .trl>*{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
@@ -722,7 +730,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='82';
+const VERSION='83';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -991,6 +999,17 @@ function homeData(){
   const inn=ok.reduce((a,x)=>a+(x.inn||0),0),gain=ok.reduce((a,x)=>a+(x.diff||0),0),now=ok.reduce((a,x)=>a+(x.now||0),0);
   return{K,rows,show,zero,fxRow,inn,gain,now,has:K.has||fr};
 }
+// 型ごとの本番の損益（回数・勝ち数・合計）。並びは損益の大きい順
+function fxKata(){const M={};trades().forEach((x,i)=>{const k=x.t;(M[k]=M[k]||{t:k,n:0,w:0,p:0,ix:[]});M[k].n++;if(x.p>0){M[k].w++;M[k].g=(M[k].g||0)+x.p}else M[k].l=(M[k].l||0)-x.p;M[k].p+=x.p;M[k].ix.push(i)});
+  return Object.values(M).sort((a,b)=>b.p-a.p)}
+const pfS=K=>K.l?(K.g||0)/K.l:null;const pfT=K=>{const v=pfS(K);return v==null?'負けなし':v.toFixed(2)};
+function fxKataSheet(k){const K=fxKata().find(x=>x.t===k);if(!K)return;const T=trades(),inn=cfgNum('元金：GMOコイン')||0;
+  const line=(a,b,c)=>`<div class="trr"><span class="nm">${a}${c?`<em>${c}</em>`:''}</span><span class="pp">${b}</span></div>`;
+  sheet(K.t,`<div class="dtot ${clS(K.p)}">${pmY2(K.p)}<span style="font-size:15px;margin-left:8px">${inn?pctS(K.p,inn):''}</span></div>
+    ${line('回数',K.n+'回')}${line('1回あたり',`<span class="${clS(K.p)}">${pmY2(K.p/K.n)}</span>`)}${line('勝った額の合計',`<span class="up">${pmY2(K.g||0)}</span>`)}${line('負けた額の合計',`<span class="dn">${pmY2(-(K.l||0))}</span>`)}${line('PF（勝ち÷負け）',pfT(K),'1より上なら利益')}
+    <div class="cap" style="margin:14px 0 4px;font-weight:700">取引（新しい順）</div>
+    ${K.ix.slice().reverse().map(i=>{const f=T[i];return line(esc(f.d.slice(5).replace('-','/')+' '+tm(f.ot)),`<span class="${f.p>=0?'up':'dn'}">${pm(f.p)}</span>`,esc([f.side,f.why.replace(/（入る時のスプレッド[^）]*）/,'')].filter(Boolean).join('・')))}).join('')}
+    <div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">本番の取引だけです。%は元金（GMOコイン）に対する割合です。PF（プロフィットファクター）は、勝った額の合計÷負けた額の合計で、1より大きければ利益が出ています。</div>`)}
 const pctS=(g,i)=>{if(!i)return'';const v=Math.abs(g/i*100);return (g>0?'+':g<0?'−':'±')+(v>0&&v<1?v.toFixed(2):v.toFixed(1))+'%'};
 const clS=v=>v>0?'up':v<0?'dn':'';
 function renderTodo(){
@@ -1005,7 +1024,7 @@ function renderTodo(){
      <div class="hsub">入金 ${Y(H.inn)}<span class="ar">→</span>今 ${Y(H.now)}</div>${H.K.last?`<div class="hsub" style="font-size:11px;color:var(--mute);margin-top:4px">${kzAt(H.K.last)} 時点・毎日12時と21時に確認</div>`:''}</div>
    ${H.fxRow?`<div class="cap hcap">FX</div><div class="glass hlist"><button class="hrw" onclick="go('fx')"><span class="hn">FX<em>${esc(H.fxRow.sub||'')}</em>
       <small>入金 ${Y(H.fxRow.inn)} → ${Y(H.fxRow.now)}</small></span>
-      <span class="hv2 ${clS(H.fxRow.diff)}">${pmY2(H.fxRow.diff)}<small>${H.fxRow.inn?pctS(H.fxRow.diff,H.fxRow.inn):''}</small></span><span class="go">›</span></button></div>`:''}
+      <span class="hv2 ${clS(H.fxRow.diff)}">${pmY2(H.fxRow.diff)}<small>${H.fxRow.inn?pctS(H.fxRow.diff,H.fxRow.inn):''}</small></span><span class="go">›</span></button>${fxKata().map(k=>`<button class="hkt" onclick="fxKataSheet(${esc(JSON.stringify(k.t)).replace(/"/g,'&quot;')})"><span class="kn">${esc(k.t)}<small>${k.n}回・1回${pmY2(k.p/k.n)}</small></span><span class="kv ${clS(k.p)}">${pmY2(k.p)}<small>${H.fxRow.inn?pctS(k.p,H.fxRow.inn):''}</small></span></button>`).join('')}</div>`:''}
    <div class="cap hcap">証券口座</div><div class="glass hlist">`;
   H.show.forEach((x,i)=>{
     const tap=`homeAcct(${H.rows.indexOf(x)})`;
