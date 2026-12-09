@@ -372,6 +372,8 @@ body[data-tab=todo] main{overflow:hidden!important;padding-bottom:calc(env(safe-
 #p-todo .hupd{margin-top:6px}
 /* ホーム：右上の通知ベル（今やることの件数を赤い数字で） */
 .hrow{display:flex;justify-content:space-between;align-items:flex-end}
+/* 2026/12/09 v86 「○時点・毎日12時と21時に確認」をベルの左へ（ホームを1画面に収めるため） */
+.hright{display:flex;align-items:center;gap:10px}.hat2{text-align:right;font-size:10.5px;line-height:1.35;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hbell{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);display:grid;place-items:center;margin-bottom:4px}
 .hbell svg{width:21px;height:21px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hbell .badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ff3b30;color:#fff;font:800 12px/20px inherit;text-align:center;box-shadow:0 0 0 2px var(--bg);animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
@@ -738,7 +740,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='85';
+const VERSION='86';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1025,11 +1027,11 @@ function renderTodo(){
   const all=todoItems(rows);TODO=all;const it=all.filter(vis);const n=it.filter(unread).length;appBadge(n);
   const H=homeData(),Y=v=>'¥'+Math.round(v).toLocaleString('ja-JP');
   let h=`<div class="hd hrow"><div><div class="eyebrow">フクリ</div><h1>ホーム</h1></div>
-     <button class="hbell" aria-label="今やること" onclick="showTodo()"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>${n?`<b class="badge">${n}</b>`:''}</button></div>`;
+     <div class="hright">${H.K&&H.K.last?`<div class="hat2">${kzAt(H.K.last)} 時点<br>毎日12時と21時に確認</div>`:''}<button class="hbell" aria-label="今やること" onclick="showTodo()"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>${n?`<b class="badge">${n}</b>`:''}</button></div></div>`;
   if(!H.has){el.innerHTML=h+`<div class="empty">まだ口座の確認の記録がありません。<br>毎日12時と21時に自動で確認します。</div>`;HOMEH='';return}
   h+=`<div class="glass hhero"><div class="cap">フクリで増やせた額</div>
      <div class="hbig ${clS(H.gain)}">${pmY2(H.gain)}<span class="hpc">${pctS(H.gain,H.inn)}</span></div>
-     <div class="hsub">入金 ${Y(H.inn)}<span class="ar">→</span>今 ${Y(H.now)}</div>${H.K.last?`<div class="hsub" style="font-size:11px;color:var(--mute);margin-top:4px">${kzAt(H.K.last)} 時点・毎日12時と21時に確認</div>`:''}</div>
+     <div class="hsub">入金 ${Y(H.inn)}<span class="ar">→</span>今 ${Y(H.now)}</div></div>
    ${H.fxRow?`<div class="cap hcap">FX</div><div class="glass hlist"><div class="hhd"><span class="hn"></span><span class="hc">入金</span><span class="hc df">変動</span><span class="hc bl">残高</span><span class="go" aria-hidden="true" style="visibility:hidden">›</span></div><button class="hrw" onclick="go('fx')"><span class="hn">FX<em>${esc(H.fxRow.sub||'')}</em></span>
       <span class="hc">${Y(H.fxRow.inn)}</span><span class="hc df ${clS(H.fxRow.diff)}">${pmY2(H.fxRow.diff)}</span><span class="hc bl">${Y(H.fxRow.now)}</span><span class="go">›</span></button>${fxKata().map(k=>`<button class="hkt" onclick="fxKataSheet(${esc(JSON.stringify(k.t)).replace(/"/g,'&quot;')})"><span class="kn">${esc(k.t)}<small>${k.n}回・1回${pmY2(k.p/k.n)}</small></span><span class="hc df ${clS(k.p)}">${pmY2(k.p)}</span><span class="hc bl"></span><span class="go" aria-hidden="true" style="visibility:hidden">›</span></button>`).join('')}</div>`:''}
    <div class="cap hcap">証券口座</div><div class="glass hlist"><div class="hhd"><span class="hn"></span><span class="hc">入金</span><span class="hc df">変動</span><span class="hc bl">残高</span><span class="go" aria-hidden="true" style="visibility:hidden">›</span></div>`;
