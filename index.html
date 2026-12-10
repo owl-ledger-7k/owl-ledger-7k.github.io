@@ -563,7 +563,27 @@ body[data-tab=pl] main,body[data-tab=fx] main{overflow:hidden!important}
 .ap-done .hn .ap-k{margin-left:6px;vertical-align:1px}
 .ap-dr{padding:9px 0;border-bottom:1px solid var(--line)}.ap-dt{display:flex;align-items:center;justify-content:space-between}.ap-ds{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.6}
 </style>
-</head>
+<style id="apps-tl">
+.tl .tl-g{padding:2px 0;margin:0 16px 12px}
+.tl .tl-d{display:flex;border-top:1px solid rgba(255,255,255,.08)}
+.tl .tl-g>.tl-d:first-child{border-top:0}
+.tl .dc{flex:none;width:62px;padding:10px 0 0 14px;line-height:1.15}
+.tl .dc b{display:block;font-size:15px;font-weight:800}
+.tl .dc small{display:block;font-size:11.5px;color:var(--sub);margin-top:2px}
+.tl .dl{flex:1;min-width:0}
+.tl .tl-r{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:9px 14px 9px 4px}
+.tl .dl>.tl-r+.tl-r{border-top:1px solid rgba(255,255,255,.05)}
+.tl .w{flex:none;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.1);margin-top:1px;min-width:38px;text-align:center}
+.tl .w.up{background:rgba(61,220,151,.18);color:#3ddc97}.tl .w.bl{background:rgba(74,157,255,.2);color:#7ab6ff}.tl .w.mu{color:var(--sub)}
+.tl .b{flex:1;min-width:0;display:block}
+.tl .l1{display:flex;align-items:baseline;gap:6px}
+.tl .nm{font-weight:700;font-size:15px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .kd{font-size:10.5px;padding:0 5px;border-radius:5px;background:rgba(255,255,255,.1);color:var(--sub)}
+.tl .gn{font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums}
+.tl .l2{display:block;font-size:12px;color:var(--sub);margin-top:1px}
+.tl .l3{display:block;font-size:12px;margin-top:1px}
+.tl .mu{color:var(--sub)}
+</style></head>
 <body>
 <div class="sky"><i></i><i></i><i></i></div>
 <div class="fadeT"></div><div class="fadeB"></div>
@@ -823,7 +843,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='90';
+const VERSION='91';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1143,45 +1163,45 @@ function homeAcct(i){const x=homeData().rows[i];if(!x)return;const Y=v=>'¥'+Mat
     <div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">変動は、フクリの取引（IPO・PO・分売・優待クロス）の損益だけです。入金・出金では動きません。<br>入金額は、口座の残高（12時・21時に読み取り）からフクリの損益を引いて自動で出しています。NISAの株は入れていません。</div>`)}
 // ---------- 申込（2026/12/07 旧・株主優待タブを作り替え） ----------
 let APSEG=(()=>{const v=store.get('fk_apseg');return ['wait','won','sell','done'].includes(v)?v:''})();
-// 2026-12-11 v90 申込タブを1行リストに（本人「C案で。補欠・判断・期限・売りとか多過ぎて分からない」）
-// 見出しは「当選・持っている・抽選待ち・終わった」の4つだけ。「次」は「結果・買う・売る」だけ。補欠は当選に入れる
+// 2026-12-11 v91 申込タブを日付順に（本人「日付とかこの位置でいいの？」）：左に日付、札は「買う・売る・結果」、POの損得も円で、SBIのポイント目的はそう書く
 function renderYT(){
  const el=$('#p-yt');if(!el)return;
  const A=((D&&D.status)||{}).apps,td=ymd(new Date());
  let h=`<div class="hd"><div class="eyebrow">フクリ</div><h1>申込</h1></div>`;
  if(!A||A.err||!A.cards){el.innerHTML=h+`<div class="hupd" style="text-align:left;margin:14px 22px 0">申込の状況は、次の確認（12時・21時）のあとに出ます。</div>`;return}
- const SIG=JSON.stringify([A.cards,A.done,A.todo,td]);if(el.__sig===SIG&&$('#apv2'))return;el.__sig=SIG;
- window.__APPS=A.cards;const C=A.cards,D2=A.done||[],TD=(A.todo||[]).map(t=>t.t||'').join('|');
- const md=s=>{const m=String(s||'').match(/(\d+)-(\d+)-(\d+)/);return m?`${+m[2]}/${+m[3]}`:''};
- const day=s=>s===td?'今日':md(s);
- const BX={won:['won','sub'],hold:['bought'],wait:['wait','unk']};
- const G={won:[],hold:[],wait:[]};
- C.forEach((c,i)=>{for(const k in BX){const ch=c.chips.filter(x=>BX[k].includes(x.s));if(!ch.length)continue;
-   const ev=[];ch.forEach(x=>(x.ev||[]).forEach(e=>ev.push(e)));ev.sort((p,q)=>(p.d||'').localeCompare(q.d||''));
-   G[k].push({c,i,ch,n:ev.find(e=>e.d>=td)||null})}});
- // 「次」：上に日付、下に何をするか。買う時はその下に口座のお金が足りるか（2026-12-11 本人）
+ window.__APPS=A.cards;const C=A.cards,D2=A.done||[],WDN='日月火水木金土';
+ const P=s=>{const m=String(s||'').match(/(\d+)-(\d+)-(\d+)/);return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+ const md=s=>{const d=P(s);return d?`${d.getMonth()+1}/${d.getDate()}`:''};
+ const wd=s=>{const d=P(s);return d?WDN[d.getDay()]:''};
  const yen=v=>Math.round(v).toLocaleString('ja-JP');
- const nxt=(k,o)=>{const c=o.c,n=o.n;
-   if(k==='won'){if(c.good===false)return {d:'今夜',w:'辞退',c:'mu'};
-     const L=o.ch.filter(x=>x.need);let m='';
-     if(L.length){const sh=L.filter(x=>x.have!=null&&x.have<x.need);m=sh.length?`<em class="dn">あと${yen(Math.max(...sh.map(x=>x.need-x.have)))}円</em>`:L.every(x=>x.have!=null)?'<em class="up">お金OK</em>':''}
-     return {d:'今夜',w:'買う',c:'up',m}}
-   if(k==='hold')return {d:n?day(n.d):'',w:'売る',c:'bl'};
-   if(!n&&o.ch.every(x=>x.s==='unk'))return {d:'—',w:'結果確認中',c:'mu'};
-   return {d:n?day(n.d):'未定',w:'結果',c:'',m:c.good===false&&c.kind==='IPO'?'<em class="dn">辞退予定</em>':''}};
- const gn=c=>c.kind!=='IPO'?`<span class="gn mu">${esc(c.kind)}</span>`:c.gain==null?'<span class="gn mu">—</span>':`<span class="gn ${c.gain>0?'up':c.gain<0?'dn':''}">${c.gain>0?'+':c.gain<0?'−':'±'}${Math.abs(c.gain).toLocaleString('ja-JP')}</span>`;
- const row=(k,o)=>`<button class="av-r" onclick="showApp(${o.i})"><span class="nm">${esc(o.c.name)}<small>${esc(o.ch.map(x=>x.b).join('・'))}</small></span>${gn(o.c)}${(x=>`<span class="nx"><b>${esc(x.d)}</b><i class="${x.c}">${esc(x.w)}</i>${x.m||''}</span>`)(nxt(k,o))}</button>`;
- const sk=(k)=>(o)=>((o.n&&o.n.d)||'9');
- const LAB={won:['当選','#3ddc97'],hold:['売却前','#4a9dff'],wait:['抽選待ち','#9aa8b8']};
- h+='<div id="apv2">';
- let first=true;
- for(const k of ['won','hold','wait']){const L=G[k].slice().sort((p,q)=>sk(k)(p).localeCompare(sk(k)(q)));if(!L.length)continue;
-   h+=`<div class="av-s"><i style="background:${LAB[k][1]}"></i>${LAB[k][0]}<small>${L.length}件</small></div><div class="glass av-g">${first?'<div class="av-h"><span>銘柄・口座</span><span class="gn">予想</span><span class="nx">次</span></div>':''}${L.map(o=>row(k,o)).join('')}</div>`;first=false}
- if(!G.won.length&&!G.hold.length&&!G.wait.length)h+=`<div class="ap-empty">今、申し込んでいる銘柄はありません</div>`;
- if(D2.length){const drow=x=>`<div class="av-r nb"><span class="nm">${esc(x.n)}<small>${esc((x.b||[]).join('・'))}</small></span>${x.y!=null?`<span class="gn ${x.y>0?'up':x.y<0?'dn':''}">${x.y>0?'+':x.y<0?'−':'±'}${Math.abs(Math.round(x.y)).toLocaleString('ja-JP')}</span>`:`<span class="gn mu">${esc(x.k||'')}</span>`}<span class="nx"><i class="mu">${esc(x.why||'売った')}</i></span></div>`;
-   const S=D2.slice(0,3),R=D2.slice(3);
-   h+=`<details class="av-done"><summary class="av-s"><i style="background:#ff6b5e"></i>済<small>${D2.length}件・7日分</small><em>›</em></summary><div class="glass av-g">${D2.map(drow).join('')}</div></details><div class="av-dprev"><div class="glass av-g">${S.map(drow).join('')}${R.length?`<div class="av-r nb av-ml" onclick="this.closest('#apv2').querySelector('.av-done').open=true;this.closest('.av-dprev').style.display='none'">ほか${R.length}件を見る</div>`:''}</div></div>`}
- h+=`<div class="av-note">予想＝初値で売った時の損得（円）<br>赤い予想は、当たってもフクリが辞退します</div></div>`;
+ const R=[],U=[];
+ C.forEach((c,i)=>{const by={};c.chips.forEach(x=>{const k={won:'buy',sub:'buy',bought:'sell',wait:'wait',unk:'unk'}[x.s];(by[k]=by[k]||[]).push(x)});
+  for(const k in by){const ch=by[k],ev=[];ch.forEach(x=>(x.ev||[]).forEach(e=>ev.push(e)));ev.sort((p,q)=>(p.d||'').localeCompare(q.d||''));
+   const o={c,i,ch,k,bk:ch.map(x=>x.b).join('・')};
+   o.ld=(ch.find(x=>x.ld)||{}).ld||c.lot;
+   const pt=c.good===false&&ch.some(x=>x.b==='SBI')?(ch.every(x=>x.b==='SBI')?'ポイント目的・当たっても辞退':'SBIはポイント目的・当たっても辞退'):'';
+   if(k==='unk'||(k==='wait'&&c.lot&&c.lot<td)){if(pt)o.m=`<b class="dn">${pt}</b>`;U.push(o);continue}
+   if(k==='buy'){o.d=td;o.t='21時';o.w=c.good===false?'辞退':'買う';
+     const L=ch.filter(x=>x.need),sh=L.filter(x=>x.have!=null&&x.have<x.need);
+     if(sh.length)o.m=`<b class="dn">お金があと${yen(Math.max(...sh.map(x=>x.need-x.have)))}円足りません</b>`;
+     const dl=ev.find(e=>/期限/.test(e.x));if(dl)o.s=`期限 ${md(dl.d)}(${wd(dl.d)})`;if(ch.some(x=>x.s==='sub'))o.s=(o.s?'補欠・':'補欠')+(o.s||'')}
+   else if(k==='sell'){const n=ev.find(e=>e.d>=td);o.d=n?n.d:'';o.t=n?n.t:'';o.w='売る'}
+   else{o.w='結果';if(c.lot){o.d=c.lot;o.t='夜'}else if(c.lot2){o.d=c.lot2[0];o.d2=c.lot2[1]}else o.d='';
+     if(c.good===false&&c.kind==='IPO')o.m=`<b class="dn">${pt||'損の予想・当たっても辞退'}</b>`}
+   R.push(o)}});
+ R.sort((p,q)=>((p.d||'9')+(p.w==='買う'?0:1)).localeCompare((q.d||'9')+(q.w==='買う'?0:1)));
+ const gn=c=>c.gain==null?'<span class="gn"></span>':`<span class="gn ${c.gain>0?'up':c.gain<0?'dn':''}">${c.approx?'約':''}${c.gain>0?'+':c.gain<0?'−':'±'}${Math.abs(c.gain).toLocaleString('ja-JP')}</span>`;
+ const W={買う:'up',売る:'bl',結果:'',辞退:'mu'};
+ const item=o=>`<button class="tl-r" onclick="showApp(${o.i})"><span class="w ${W[o.w]||''}">${o.w}</span><span class="b"><span class="l1"><span class="nm">${esc(o.c.name)}</span>${o.c.kind!=='IPO'?`<span class="kd">${esc(o.c.kind)}</span>`:''}${gn(o.c)}</span><span class="l2">${esc(o.bk)}${o.t?`<span class="mu">・${esc(o.t)}</span>`:''}${o.s?`<span class="mu">　${esc(o.s)}</span>`:''}</span>${o.m?`<span class="l3">${o.m}</span>`:''}</span></button>`;
+ // 日付ごとにまとめる（左に日付）
+ const groups=[];R.forEach(o=>{const key=(o.d||'')+'|'+(o.d2||'');let g=groups.find(x=>x.key===key);if(!g){g={key,o0:o,L:[]};groups.push(g)}g.L.push(o)});
+ const dcol=o=>{if(!o.d)return `<b>未定</b>`;if(o.d2)return `<b>${md(o.d)}</b><small>〜${md(o.d2)}</small>`;
+   return o.d===td?`<b>今日</b><small>${md(o.d)}(${wd(o.d)})</small>`:`<b>${md(o.d)}</b><small>(${wd(o.d)})</small>`};
+ h+='<div id="apv2" class="tl">';
+ h+=`<div class="glass tl-g">${groups.map(g=>`<div class="tl-d"><div class="dc">${dcol(g.o0)}</div><div class="dl">${g.L.map(item).join('')}</div></div>`).join('')}</div>`;
+ if(U.length)h+=`<div class="av-s"><i style="background:#f0a43a"></i>結果が読めていない<small>${U.length}件</small></div><div class="glass tl-g"><div class="tl-d"><div class="dc"><b>確認中</b></div><div class="dl">${U.map(o=>`<button class="tl-r" onclick="showApp(${o.i})"><span class="w mu">結果</span><span class="b"><span class="l1"><span class="nm">${esc(o.c.name)}</span>${o.c.kind!=='IPO'?`<span class="kd">${esc(o.c.kind)}</span>`:''}${gn(o.c)}</span><span class="l2">${esc(o.bk)}<span class="mu">　${md(o.ld)}に抽選済み</span></span>${o.m?`<span class="l3">${o.m}</span>`:''}</span></button>`).join('')}</div></div></div>`;
+ if(D2.length)h+=`<details class="av-done"><summary class="av-s"><i style="background:#ff6b5e"></i>済<small>落選・辞退・売った（7日分）${D2.length}件</small><em>›</em></summary><div class="glass tl-g">${D2.map(x=>`<div class="tl-r nb"><span class="w mu">${esc(x.why||'売った')}</span><span class="b"><span class="l1"><span class="nm">${esc(x.n)}</span>${x.y!=null?`<span class="gn ${x.y>0?'up':'dn'}">${x.y>0?'+':'−'}${Math.abs(Math.round(x.y)).toLocaleString('ja-JP')}</span>`:''}</span><span class="l2">${esc((x.b||[]).join('・'))}　${md(x.d)}</span></span></div>`).join('')}</div></details>`;
+ h+=`<div class="av-note">金額＝売った時の損得の予想（円）。「約」は価格が決まる前の目安</div></div>`;
  el.innerHTML=h;fitYT();
 }
 // 1画面に収める：c1＝行を詰める／c2＝口座を名前の横に／c3＝終わったを1行に畳む／c4＝説明を隠す
