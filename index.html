@@ -331,7 +331,7 @@ b,strong,.t,.tt,.nm,.pp,.mv,.big,h1,h2,.btn,.pill,.ml,.sec,.eyebrow{font-weight:
 .btn{font-size:13px;border-radius:12px;padding:10px 14px}.btn.s{font-size:12.5px;padding:8px 12px;border-radius:10px}
 .btn{background:var(--gold);color:#0b0d0c}.btn.sub{background:#1E2423;color:#F1F4F3}
 .pill{font-size:12px;padding:7px 10px 7px 12px}.pill b{font-size:16px}
-.todo .tt{font-size:14px}.todo .ts{font-size:12px}
+.todo .tt{font-size:15px}.todo .ts{font-size:13px;line-height:1.6}
 .cash b{font-size:17px}
 .set .t{font-size:14px}.set .s{font-size:12px}
 .ir .nm{font-size:13.5px}
@@ -526,6 +526,22 @@ body[data-tab=pl] main,body[data-tab=fx] main{overflow:hidden!important}
 .ap-w.up b{color:var(--up)}.ap-w.dn b{color:var(--dn)}
 .ap-r2{display:flex;gap:6px;margin-top:3px}.ap-x{font-size:11.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ap-pg .ap-empty{margin:18px 16px;text-align:center}
+
+/* 2026-12-10 v87 お知らせを読みやすく：種類のラベル・証券会社・時刻の行→銘柄名→1文ずつ改行。URLはボタン */
+.nc{flex:1;min-width:0}
+.nh{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.nk{flex:none;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--sub);letter-spacing:.02em}
+.nk.p{background:rgba(167,139,250,.18);color:#C4B5FD}.nk.g{background:rgba(61,220,151,.15);color:var(--up)}.nk.b{background:rgba(74,157,255,.16);color:#8EC1FF}
+.nk.r{background:rgba(255,107,94,.15);color:var(--dn)}.nk.o{background:rgba(255,179,64,.16);color:var(--warn)}
+.nb{font-size:12.5px;font-weight:700;color:var(--ink);opacity:.9}
+.nt{margin-left:auto;font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nn{font-size:16px;font-weight:700;line-height:1.4;color:var(--ink);word-break:auto-phrase}
+.nl{font-size:13.5px;line-height:1.65;color:var(--ink);opacity:.78;margin-top:3px;word-break:auto-phrase}
+.nl.s{font-size:12.5px;opacity:.6}
+.nlk{display:inline-block;margin-top:9px;padding:8px 14px;border-radius:10px;background:rgba(167,139,250,.2);color:#C4B5FD;font-size:13px;font-weight:700;text-decoration:none}
+.nd{margin-top:6px}.nd summary{font-size:12.5px;color:var(--mute);list-style:none;cursor:pointer}.nd summary::-webkit-details-marker{display:none}.nd summary::before{content:'› ';display:inline-block}.nd[open] summary::before{transform:rotate(90deg)}
+.todo .it.nw,.todo .it.w{align-items:flex-start}
+#newsl,#todol{clear:both}.todo .it.nw{align-items:flex-start;padding-top:13px;padding-bottom:13px}
 </style>
 <style id="apps-css">
 .ap-nums{display:flex;gap:8px;margin:10px 16px 0}.ap-num{flex:1;padding:10px 8px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);text-align:center;min-width:0}
@@ -740,7 +756,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='86';
+const VERSION='87';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -886,7 +902,7 @@ function todoItems(rows){
   money.forEach(m=>{const b=(m.match(/^(SBI|楽天|DMM)/)||[])[1];
     const z=String(m).normalize('NFKC'),q=z.match(/あと([\d,]+)円.*?(\d+\/\d+) ?18時の抽選に([\d,]+)円必要です[（(]今 ?([\d,]+)円[）)].*?[:：](.*)$/);
     const nm=q?q[5].replace(/\(株\)|株式会社/g,'').replace(/\s+/g,' ').trim():'';
-    it.push({w:1,t:q?`${b}に${q[1]}円 入金`:'入金してください',s:q?`${q[2]} 18時の抽選まで（今 ${q[4]}円）。${nm}`:m,b:b&&DEP[b]?`<a class="btn s" href="${DEP[b]}" target="_blank" rel="noopener">${b}で入金</a>`:''})});
+    it.push({w:1,mny:q?0:1,t:q?`${b}に${q[1]}円 入金`:'お金が足りません',s:q?`${q[2]} 18時の抽選まで（今 ${q[4]}円）。${nm}`:m,b:b&&DEP[b]?`<a class="btn s" href="${DEP[b]}" target="_blank" rel="noopener">${b}で入金</a>`:''})});
   rows.filter(r=>r[8]==='要対応').forEach(r=>it.push({w:1,t:`${r[0]} ${r[2]}を手で購入`,s:r[10]||'',b:DEP[r[0]]?`<a class="btn s" href="${DEP[r[0]]}" target="_blank" rel="noopener">開く</a>`:''}));
   // これからの抽選（3日以内・自分が申し込んだもの）
   const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -1157,9 +1173,31 @@ function readAll(){markRead(TODO.filter(vis).map(KY));showTodo();toast('すべ�
 function saveHid(){store.set('fk_hid',JSON.stringify(HID));store.set('fk_del',JSON.stringify(DEL));renderTodo()}
 const KY=x=>x.k||x.t,vis=x=>!HID.includes(KY(x))&&!DEL.includes(KY(x)),hidd=x=>HID.includes(KY(x))&&!DEL.includes(KY(x));
 const nwAt=t=>{const m=String(t||'').match(/\d+-(\d+)-(\d+)T(\d+:\d+)/);return m?`${+m[1]}/${+m[2]} ${m[3]}`:''};
+
+// 2026-12-10 v87 お知らせの文を読みやすく分ける（かっこの中の「。」では改行しない・URLはボタン）
+const NBK='SBI|楽天|DMM|野村|みずほ|大和|eスマート|日興|岩井コスモ|松井|ネオトレ';
+function nKind(t){return [[/補欠当選/,'補欠当選','p'],[/当選/,'当選','g'],[/分売.*申し込/,'分売に申込','n'],[/申し込みました|申込の試運転/,'申込','n'],[/購入しました/,'購入','b'],[/辞退/,'辞退','n'],[/対象外/,'抽選対象外','r'],[/お金|入金/,'入金が必要','o'],[/手で|続けて失敗|うまくいき|止ま/,'要対応','r'],[/売/,'売却','g']].find(k=>k[0].test(t))||[0,'お知らせ','n']}
+function nLines(s){const out=[];let cur='',d=0;
+  for(const ch of String(s||'')){if(ch==='（'||ch==='(')d++;if((ch==='）'||ch===')')&&d)d--;
+    if(ch==='\n'){if(cur.trim())out.push(cur.trim());cur='';continue}
+    cur+=ch;if(ch==='。'&&!d){out.push(cur.trim());cur=''}}
+  if(cur.trim())out.push(cur.trim());
+  return out.map(l=>l.replace(/^[（(]([^（）()]*)[）)]$/,'$1').replace(/。$/,'')).filter(Boolean)}
+function nLineHtml(l){const u=l.match(/https?:\/\/[^\s）)]+/);
+  if(u){const pre=l.slice(0,u.index).replace(/[：:]\s*$/,'').trim();return `<a class="nlk" href="${esc(u[0])}" target="_blank" rel="noopener">${esc(pre||'開く')} ›</a>`}
+  if(/^[（(]/.test(l)&&l.length>40)return `<details class="nd"><summary>手順を見る</summary><div class="nl s">${esc(l.replace(/^[（(]|[）)]$/g,''))}</div></details>`;
+  return `<div class="nl${/^[（(]/.test(l)?' s':''}">${esc(l)}</div>`}
+function nCard(x){const k=nKind(x.t);let bk='',name='',rest=String(x.s||'');
+  const m=rest.match(new RegExp('^('+NBK+')\\s+([\\s\\S]*)$'));
+  if(m){bk=m[1];rest=m[2];const q=rest.match(/^(.+?)(?:を(\d+株)|[。：（]|$)/);
+    if(q){name=q[1].trim();let r=rest.slice(q[0].length);if(q[0].endsWith('（'))r='（'+r;rest=(q[2]?q[2]+'。':'')+r.replace(/^[。：]/,'')}}
+  else{const b2=rest.match(new RegExp('^('+NBK+')'));if(b2)bk=b2[1]}
+  let head=name;
+  if(!head){const a=rest.match(/あと([\d,]+)円/);head=a&&bk?`${bk}に${a[1]}円 入金`:x.t}
+  return `<div class="nc"><div class="nh"><span class="nk ${k[2]}">${k[1]}</span>${bk?`<span class="nb">${esc(bk)}</span>`:''}${x.at?`<span class="nt">${nwAt(x.at)}</span>`:''}</div><div class="nn">${esc(head)}</div>${nLines(rest).map(nLineHtml).join('')}</div>`}
 function showTodo(){
   const V=TODO.filter(vis),imp=x=>!x.n||x.w||x.c==='action'||x.c==='money',it=V.filter(imp),nw=V.filter(x=>!imp(x)),hn=TODO.filter(hidd).length;
-  const row=x=>`<div class="lsw" data-k="${esc(KY(x))}"><div class="lsw-row"><div class="it ${x.w?'w':''}">${unread(x)?'<i class="ud"></i>':''}<div><div class="tt">${esc(x.t)}</div>${x.at?`<div class="ts" style="opacity:.7">${nwAt(x.at)}</div>`:''}<div class="ts">${brk(x.s)}</div></div>${x.b||''}</div></div></div>`;
+  const row=x=>`<div class="lsw" data-k="${esc(KY(x))}"><div class="lsw-row"><div class="it ${x.w?'w':''}${x.n?' nw':''}">${unread(x)?'<i class="ud"></i>':''}${x.n||x.mny?nCard(x):`<div class="nc"><div class="tt">${esc(x.t)}</div>${nLines(x.s).map(nLineHtml).join('')}</div>`}${x.mny?'':(x.b||'')}</div></div></div>`;
   const un=V.filter(unread).length;
   sheet('今やること',(un?`<button class="readall" onclick="readAll()">すべて既読（${un}）</button><div style="clear:both"></div>`:'')+(it.length?`<div class="todo" id="todol">${it.map(row).join('')}</div>`
     :'<div class="ts" style="padding:10px 0">今やることはありません。<br>全部自動で進んでいます。</div>')
