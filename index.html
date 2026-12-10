@@ -584,6 +584,28 @@ body[data-tab=pl] main,body[data-tab=fx] main{overflow:hidden!important}
 .tl .l3{display:block;font-size:12px;margin-top:1px}
 .tl .mu{color:var(--sub)}
 </style>
+<style id="apps-v4">
+#apv4{padding:0 16px}#apv4 .glass{margin:0 0 8px}
+.av4-top{border-radius:18px;padding:14px 16px}.av4-top small{display:block;font-size:12px;color:var(--sub)}
+.av4-top b{display:block;font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0;letter-spacing:-.01em}
+.av4-top span{display:block;font-size:12.5px;color:var(--sub)}
+.av4-s{border-radius:16px;padding:10px 14px 6px}
+.av4-h{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}.av4-h b{font-size:15px;font-weight:800}.av4-h small{font-size:12px;color:var(--sub)}
+.av4-h em{margin-left:auto;font-style:normal;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}.av4-h em.mu{color:var(--sub);font-size:13px}
+.av4-r{display:flex;align-items:baseline;gap:8px;width:100%;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left;padding:8px 0;cursor:pointer}
+.av4-h+.av4-r{border-top:0}.av4-r:active{opacity:.6}
+.av4-r .n{flex:0 1 auto;min-width:0;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av4-r .kd{flex:none;align-self:center;margin-left:0!important;font-style:normal;font-size:10.5px;font-weight:700;color:var(--sub);background:var(--line);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.av4-r .w{flex:none;margin-left:auto;padding-left:6px;font-size:12px;color:var(--sub);white-space:nowrap}.av4-r .w.wr{color:var(--warn)}
+.av4-r .y{flex:none;min-width:70px;text-align:right;font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.av4-e{margin:18px 4px;text-align:center;font-size:14px;color:var(--sub)}
+.av4-pt{display:flex;align-items:center;justify-content:space-between;border-radius:16px;padding:12px 16px}
+.av4-pt b{display:block;font-size:14px;font-weight:800}.av4-pt small{font-size:12px;color:var(--sub)}
+.av4-pt em{font-style:normal;font-size:26px;font-weight:800;color:#A78BFA;font-variant-numeric:tabular-nums}.av4-pt em i{font-style:normal;font-size:13px;margin-left:3px;color:var(--sub)}
+#apv4.c1 .av4-r{padding:6px 0}#apv4.c1 .av4-top{padding:10px 14px}#apv4.c1 .av4-top b{font-size:26px}
+#apv4.c2 .av4-h small{display:none}#apv4.c2 .glass{margin-bottom:6px}
+#apv4.c3 .av4-r .n{font-size:13.5px}#apv4.c3 .av4-r .y{font-size:13.5px}#apv4.c3 .av4-pt{padding:8px 14px}
+</style>
 <style id="apps-v3">
 #apv3{margin:0;padding:0 16px}#apv3 .av3-s{margin:0}
 .av3-s{border-radius:16px;padding:10px;overflow:visible}
@@ -873,7 +895,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='92';
+const VERSION='93';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1193,61 +1215,55 @@ function homeAcct(i){const x=homeData().rows[i];if(!x)return;const Y=v=>'¥'+Mat
     <div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">変動は、フクリの取引（IPO・PO・分売・優待クロス）の損益だけです。入金・出金では動きません。<br>入金額は、口座の残高（12時・21時に読み取り）からフクリの損益を引いて自動で出しています。NISAの株は入れていません。</div>`)}
 // ---------- 申込（2026/12/07 旧・株主優待タブを作り替え） ----------
 let APSEG=(()=>{const v=store.get('fk_apseg');return ['wait','won','sell','done'].includes(v)?v:''})();
-// 2026-12-11 v92 申込タブを「①結果待ち→②買う→③持っている→④売った」の4段に（本人「どれが当選したか・売る予定か・順番が分からない」）
-// 四角1つ＝1つの株（口座ごと）。中は大体の利益、会社名などは押すと出る。紫＝ふつう、灰＝ポイント目的、赤＝辞退。前回から段が進んだ物だけ動く
+// 2026-12-11 v93 申込タブ（本人「全部でいくら儲かりそうかを知りたい」）：一番上に「これから増えそうな額」、下に 買えた株・当たった株・抽選中・売った の内訳、一番下にSBIのIPOポイント
+// 口座名は出さない（押すと出る）。損の予想で「当たっても買わない」物は出さない
 function renderYT(){
  const el=$('#p-yt');if(!el)return;
  const A=((D&&D.status)||{}).apps,td=ymd(new Date());
  let h=`<div class="hd"><div class="eyebrow">フクリ</div><h1>申込</h1></div>`;
  if(!A||A.err||!A.cards){el.innerHTML=h+`<div class="hupd" style="text-align:left;margin:14px 22px 0">申込の状況は、次の確認（12時・21時）のあとに出ます。</div>`;return}
- window.__APPS=A.cards;const C=A.cards,WDN='日月火水木金土';
+ window.__APPS=A.cards;const C=A.cards;
  const P=s=>{const m=String(s||'').match(/(\d+)-(\d+)-(\d+)/);return m?new Date(+m[1],+m[2]-1,+m[3]):null};
  const md=s=>{const d=P(s);return d?`${d.getMonth()+1}/${d.getDate()}`:''};
  const lim7=ymd(new Date(Date.now()-7*864e5));
- const S=[[],[],[],[]];
- C.forEach((c,i)=>c.chips.forEach((x,j)=>{
-  const st={wait:0,unk:0,won:1,sub:1,bought:2}[x.s];if(st==null)return;
+ const G={buy:{},won:{},lot:{}};
+ C.forEach((c,i)=>c.chips.forEach(x=>{
+  const sec={bought:'buy',won:'won',sub:'won',wait:'lot',unk:'lot'}[x.s];if(!sec)return;
+  if(sec!=='buy'&&c.good===false)return;   // 損の予想（当たっても買わない）は出さない
+  const q=+x.q||100,y=(c.est&&c.pr)?Math.round((c.est-c.pr)*q):(c.gain!=null?c.gain:null);
+  const ap=c.kind==='IPO'?!(c.fixed||sec!=='lot'||(c.lot&&c.lot<td)):!!c.approx;
   const ev=(x.ev||[]).filter(e=>e.d>=td).sort((p,q)=>(p.d+p.t).localeCompare(q.d+q.t));
-  let d=st===0?(x.ld||((ev.find(e=>/抽選|結果|価格決定/.test(e.x))||ev[0]||{}).d)||c.lot||(c.lot2&&c.lot2[1])||''):(st===1?((ev.find(e=>/期限/.test(e.x))||ev[0]||{}).d||''):((ev[0]||{}).d||''));
-  let t=st===0?'夜':((ev.find(e=>e.d===d)||{}).t||'');
-  if(st===0&&!x.ld&&c.lot2&&!c.lot){t='〜';d=c.lot2[1]}
-  const q=+x.q||100,y=(c.est&&c.pr)?Math.round((c.est-c.pr)*q):c.gain;
-  const decided=c.kind!=='IPO'?!c.approx:(c.fixed||st>0||(c.lot&&c.lot<td));
-  let k='nm';if(c.good===false&&st<2)k=x.b==='SBI'?'pt':'dc';
-  S[st].push({key:c.code+'|'+x.b,i,c,x,st,d,t,y,ap:!decided,k,unk:x.s==='unk',short:x.s==='sub'?'補欠':'',low:x.need&&x.have!=null&&x.have<x.need})}));
- (A.done||[]).forEach(z=>{if(z.why==='売った'&&(z.d||'')>=lim7)S[3].push({key:'s|'+z.n+'|'+z.d,z,st:3,d:z.d,y:z.y,k:'sd',sold:1})});
- S.forEach(L=>L.sort((p,q)=>((p.k==='pt'||p.k==='dc')-(q.k==='pt'||q.k==='dc'))||(p.d||'9').localeCompare(q.d||'9')));
+  let w='';
+  if(sec==='buy'){const e=ev[0];w=e?`${e.d===td?'今日':md(e.d)}${e.t==='朝'?' 朝':''}に売る`:'売る日を確認中'}
+  else if(sec==='won'){w=(x.need&&x.have!=null&&x.have<x.need)?'お金が入れば買う':x.s==='sub'?'繰り上がれば買う':'フクリが買う'}
+  else if(x.s==='unk')w='結果を確認中';
+  else{let d=x.ld||((ev.find(e=>/抽選|結果|価格決定/.test(e.x))||{}).d)||c.lot;let pre='';if(!c.lot&&c.lot2){d=c.lot2[1];pre='〜'}
+   w=d?`${pre}${d===td?'今夜':md(d)} 抽選`:'抽選日を確認中'}
+  const k=c.code,o=G[sec][k]||(G[sec][k]={i,c,y:0,has:false,ap:false,w,n:0});
+  if(y!=null){o.y+=y;o.has=true}o.ap=o.ap||ap;o.n++;}));
+ const sold=(A.done||[]).filter(z=>z.why==='売った'&&(z.d||'')>=lim7);
+ const sum=o=>Object.values(o).reduce((a,x)=>a+(x.has?x.y:0),0);
  const fy=(v,ap)=>v==null?'—':(ap?'約':'')+(v>0?'+':v<0?'−':'±')+Math.abs(Math.round(v)).toLocaleString('ja-JP');
- const lab=o=>{if(o.unk)return '読めない';if(!o.d)return '未定';const dd=o.d===td?(o.t==='夜'?'今夜':'今日'):md(o.d);
-   return (o.t==='〜'?'〜':'')+dd+(o.t==='朝'?' 朝':'')+(o.st===1&&o.short?' 補欠':'')};
- window.__APT=[];
- const tile=o=>{const n=window.__APT.push(o)-1;const sm=o.k==='pt'||o.k==='dc';
-  return `<button class="av3-t ${o.k}${sm?' sm':''}${o.unk?' unk':''}" data-k="${esc(o.key)}" onclick="apTile(${n})"><b class="${o.k==='sd'?(o.y>0?'up':o.y<0?'dn':''):''}">${fy(o.y,o.ap)}</b>${sm?'':`<span>${esc(lab(o))}${o.low?'<i>入金待ち</i>':''}</span>`}</button>`};
- const HD=[['① 結果待ち','抽選を待つ'],['② 買う','当選・補欠'],['③ 持っている','売る日を待つ'],['④ 売った','利益が確定（7日分）']];
- h+='<div id="apv3">';
- S.forEach((L,s)=>{h+=`<div class="av3-s glass" data-s="${s}"><div class="av3-h"><b>${HD[s][0]}</b><small>${HD[s][1]}</small><em>${L.length?L.length+'件':''}</em></div>`+
-  (L.length?`<div class="av3-g">${L.map(tile).join('')}</div>`:`<div class="av3-e">${s===3?'この7日はまだなし':'なし'}</div>`)+`</div>`+(s<3?'<div class="av3-a">▼</div>':'')});
- h+=`<div class="av3-l"><span><i class="nm"></i>ふつう</span><span><i class="pt"></i>ポイント目的</span><span><i class="dc"></i>辞退</span><button onclick="apReplay()">▶ 動きを見る</button></div>`;
- h+=`<div class="av3-n">金額は予想の利益（円）。「約」は値段が決まる前。④だけ実際の金額。四角を押すと詳しく出ます</div></div>`;
+ const nm=c=>esc(c.name.replace(/ホールディングス$/,'HD'));const kd=c=>c.kind!=='IPO'?`<i class="kd">${esc(c.kind)}</i>`:'';
+ const tot=sum(G.buy)+sum(G.won),lotMax=sum(G.lot),anyAp=Object.values(G.won).concat(Object.values(G.buy)).some(x=>x.ap);
+ h+='<div id="apv4">';
+ h+=`<div class="glass av4-top"><small>これから増えそうな額（買えた株・当たった株）</small><b class="${tot>0?'up':tot<0?'dn':''}">${fy(tot,anyAp)}円</b>${lotMax>0?`<span>抽選中の株が当たれば、さらに最大 ${fy(lotMax,Object.values(G.lot).some(x=>x.ap))}円</span>`:''}</div>`;
+ const sec=(t,s,L,tag,cls)=>{const a=Object.values(L);if(!a.length)return '';a.sort((p,q)=>(q.has?q.y:-1e12)-(p.has?p.y:-1e12));
+  return `<div class="glass av4-s"><div class="av4-h"><b>${t}</b><small>${s}</small><em class="${cls||''}">${tag}</em></div>`+
+   a.map(o=>`<button class="av4-r" onclick="showApp(${o.i})"><span class="n">${nm(o.c)}</span>${kd(o.c)}<span class="w${/お金|確認中/.test(o.w)?' wr':''}">${esc(o.w)}</span><span class="y ${cls==='mu'?'':(o.y>0?'up':o.y<0?'dn':'')}">${o.has?fy(o.y,o.ap):'—'}</span></button>`).join('')+'</div>'};
+ const sb=sum(G.buy),sw=sum(G.won);
+ h+=sec('買えた株','フクリが売る',G.buy,fy(sb,Object.values(G.buy).some(x=>x.ap)),sb>=0?'up':'dn');
+ h+=sec('当たった株','フクリが買う',G.won,fy(sw,Object.values(G.won).some(x=>x.ap)),sw>=0?'up':'dn');
+ h+=sec('抽選中','当たれば',G.lot,'最大 '+fy(lotMax,Object.values(G.lot).some(x=>x.ap)),'mu');
+ if(sold.length){const ss=sold.reduce((a,z)=>a+(z.y||0),0);
+  h+=`<div class="glass av4-s"><div class="av4-h"><b>売った株</b><small>利益が確定（7日分）</small><em class="${ss>=0?'up':'dn'}">${fy(ss)}</em></div>`+sold.map(z=>`<div class="av4-r"><span class="n">${esc(z.n)}</span><span class="w">${md(z.d)}に売った</span><span class="y ${z.y>0?'up':z.y<0?'dn':''}">${fy(z.y)}</span></div>`).join('')+'</div>'}
+ if(!Object.keys(G.buy).length&&!Object.keys(G.won).length&&!Object.keys(G.lot).length&&!sold.length)h+=`<div class="av4-e">今は、申し込んでいる株はありません</div>`;
+ if(A.sbipt&&A.sbipt.pt!=null)h+=`<div class="glass av4-pt"><span><b>SBIのIPOポイント</b><small>落選するたびに1ポイントたまる</small></span><em>${A.sbipt.pt}<i>pt</i></em></div>`;
+ h+='</div>';
  if(el._h===h)return;el._h=h;el.innerHTML=h;fitYT();
- // 前回から段が進んだ物だけ動かす
- let old={};try{old=JSON.parse(store.get('fk_appos')||'{}')}catch(e){}
- const now={};window.__APT.forEach(o=>{now[o.key]=o.st});
- const first=!Object.keys(old).length;
- store.set('fk_appos',JSON.stringify(now));
- if(!first)apMove(o=>old[o.key]!=null&&old[o.key]<o.st?old[o.key]:null);
 }
-function apMove(fromOf){requestAnimationFrame(()=>{const segs=[...document.querySelectorAll('#apv3 .av3-s')];let n=0;
- window.__APT.forEach(o=>{const f=fromOf(o);if(f==null||f===o.st)return;const b=document.querySelector(`#apv3 .av3-t[data-k="${CSS.escape(o.key)}"]`),sg=segs[f];if(!b||!sg)return;
-  const r=b.getBoundingClientRect(),g=sg.getBoundingClientRect();b.classList.add('mv');
-  b.style.transition='none';b.style.transform=`translate(${g.left+12-r.left}px,${g.top+40-r.top}px)`;b.style.opacity='.6';
-  const w=250+n++*160;setTimeout(()=>{b.style.transition='transform .8s cubic-bezier(.3,1.25,.5,1),opacity .4s';b.style.transform='';b.style.opacity=''},w);setTimeout(()=>b.classList.remove('mv'),w+2600)})})}
-function apReplay(){apMove(o=>o.st>0?0:null)}
-function apTile(n){const o=(window.__APT||[])[n];if(!o)return;
- if(o.sold){const z=o.z;sheet(z.n+'　'+(z.k||''),`<div class="trr"><span class="nm">口座</span><span class="pp">${esc((z.b||[]).join('・'))}</span></div><div class="trr"><span class="nm">売った日</span><span class="pp">${esc(z.d||'')}</span></div><div class="trr"><span class="nm">利益</span><span class="pp ${z.y>0?'up':z.y<0?'dn':''}">${z.y==null?'—':(z.y>0?'+':'−')+'¥'+Math.abs(Math.round(z.y)).toLocaleString('ja-JP')}</span></div>`);return}
- showApp(o.i)}
 // 1画面に収める：c1＝行を詰める／c2＝口座を名前の横に／c3＝終わったを1行に畳む／c4＝説明を隠す
-function fitYT(){const el=$('#apv3'),m=$('#main');if(!el||!m||TAB!=='yt')return;requestAnimationFrame(()=>{el.classList.remove('c1','c2','c3');
+function fitYT(){const el=$('#apv4'),m=$('#main');if(!el||!m||TAB!=='yt')return;requestAnimationFrame(()=>{el.classList.remove('c1','c2','c3');
   for(const c of ['c1','c2','c3']){if(m.scrollHeight<=m.clientHeight+1)break;el.classList.add(c)}})}
 window.addEventListener('resize',fitYT);
 function apGo(k){const pg=$('#appg');if(!pg)return;const i=['wait','won','sell','done'].indexOf(k);pg.scrollTo({left:i*pg.clientWidth,behavior:'smooth'})}
