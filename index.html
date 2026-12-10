@@ -651,6 +651,29 @@ nav.lg.lg-drag .lg-pill{opacity:0!important}
 .hupd{font-size:11px;color:var(--mute);text-align:center;margin:14px 20px 0;font-variant-numeric:tabular-nums}
 .kzt .s b{font-weight:600}.kr .a span b{font-weight:600;font-size:inherit}
 .kzs{margin-top:5px;padding-top:5px;border-top:1px solid var(--line)}.kzs span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+/* 2026-12-10 v88 お知らせを詰めて、1画面にたくさん見えるように（文字は少し小さく） */
+.nh{margin-bottom:2px;gap:5px;min-width:0}
+.nk{font-size:10px;padding:1px 7px}
+.nb{font-size:11.5px;flex:none}
+.nn{font-size:14px;line-height:1.35;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt{font-size:10.5px;margin-left:4px;flex:none}
+.nl{font-size:12px;line-height:1.5;margin-top:1px;opacity:.75}
+.nl.s{font-size:11.5px}
+.nlk{margin-top:6px;padding:6px 12px;font-size:12px}
+.todo .it.nw{padding-top:8px;padding-bottom:8px}
+.todo .lsw:first-child .it.nw{padding-top:6px}
+/* 2026-12-10 v88 ホームを1画面に：c4＝FXの型を2列に、c5＝さらに小さく */
+#p-todo.c4 .fxl{display:grid;grid-template-columns:1fr 1fr}
+#p-todo.c4 .fxl>.hhd,#p-todo.c4 .fxl>.hrw{grid-column:1/-1}
+#p-todo.c4 .fxl>.hkt{padding:4px 10px 4px 16px;gap:4px;border-top:1px solid var(--line)}
+#p-todo.c4 .fxl>.hkt .kn{font-size:11.5px}
+#p-todo.c4 .fxl>.hkt .hc.df{width:auto;font-size:12px}
+#p-todo.c4 .fxl>.hkt .hc.bl,#p-todo.c4 .fxl>.hkt .go{display:none}
+#p-todo.c4 .hhero{padding:8px 16px 7px}#p-todo.c4 .hbig{font-size:24px}#p-todo.c4 .hsub{margin-top:2px;font-size:12px}
+#p-todo.c5 .hrw{padding:3px 14px}#p-todo.c5 .hrw .hn,#p-todo.c5 .hrw .hv2,#p-todo.c5 .hc.df{font-size:12.5px}#p-todo.c5 .hc{font-size:11px}
+#p-todo.c5 .hcap{margin:5px 22px 2px}#p-todo.c5 .hhd{padding:3px 16px 0}#p-todo.c5 .hd h1{font-size:22px}#p-todo.c5 .hd .eyebrow{display:none}
+#p-todo.c6 .hupd{display:none}#p-todo.c6 .hlist:not(.fxl) .hhd{display:none}#p-todo.c6 .hat2{font-size:9.5px}
 </style>
 <script>
 /* LGBar：nav＝下のタブ、sel＝項目、acc＝選択色。項目の選択状態は各アプリの「.on」をそのまま使う */
@@ -756,7 +779,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='87';
+const VERSION='88';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1048,7 +1071,7 @@ function renderTodo(){
   h+=`<div class="glass hhero"><div class="cap">フクリで増やせた額</div>
      <div class="hbig ${clS(H.gain)}">${pmY2(H.gain)}<span class="hpc">${pctS(H.gain,H.inn)}</span></div>
      <div class="hsub">入金 ${Y(H.inn)}<span class="ar">→</span>今 ${Y(H.now)}</div></div>
-   ${H.fxRow?`<div class="cap hcap">FX</div><div class="glass hlist"><div class="hhd"><span class="hn"></span><span class="hc">入金</span><span class="hc df">変動</span><span class="hc bl">残高</span><span class="go" aria-hidden="true" style="visibility:hidden">›</span></div><button class="hrw" onclick="go('fx')"><span class="hn">FX<em>${esc(H.fxRow.sub||'')}</em></span>
+   ${H.fxRow?`<div class="cap hcap">FX</div><div class="glass hlist fxl"><div class="hhd"><span class="hn"></span><span class="hc">入金</span><span class="hc df">変動</span><span class="hc bl">残高</span><span class="go" aria-hidden="true" style="visibility:hidden">›</span></div><button class="hrw" onclick="go('fx')"><span class="hn">FX<em>${esc(H.fxRow.sub||'')}</em></span>
       <span class="hc">${Y(H.fxRow.inn)}</span><span class="hc df ${clS(H.fxRow.diff)}">${pmY2(H.fxRow.diff)}</span><span class="hc bl">${Y(H.fxRow.now)}</span><span class="go">›</span></button>${fxKata().map(k=>`<button class="hkt" onclick="fxKataSheet(${esc(JSON.stringify(k.t)).replace(/"/g,'&quot;')})"><span class="kn">${esc(k.t)}<small>${k.n}回・1回${pmY2(k.p/k.n)}</small></span><span class="hc df ${clS(k.p)}">${pmY2(k.p)}</span><span class="hc bl"></span><span class="go" aria-hidden="true" style="visibility:hidden">›</span></button>`).join('')}</div>`:''}
    <div class="cap hcap">証券口座</div><div class="glass hlist"><div class="hhd"><span class="hn"></span><span class="hc">入金</span><span class="hc df">変動</span><span class="hc bl">残高</span><span class="go" aria-hidden="true" style="visibility:hidden">›</span></div>`;
   H.show.forEach((x,i)=>{
@@ -1061,9 +1084,9 @@ function renderTodo(){
 }
 // ホームを1画面に収める：はみ出す時は段階的に詰める（c1=余白を詰める／c2=口座の行を1行に／c3=さらに小さく）
 function fitHome(){const el=$('#p-todo'),m=$('#main');if(!el||!m||TAB!=='todo')return;requestAnimationFrame(()=>{
-  el.classList.remove('c1','c2','c3');
-  for(const c of ['c1','c2','c3']){if(m.scrollHeight<=m.clientHeight+1)break;el.classList.add(c)}})}
-window.addEventListener('resize',fitHome);
+  el.classList.remove('c1','c2','c3','c4','c5','c6');
+  for(const c of ['c1','c2','c3','c4','c5','c6']){if(m.scrollHeight<=m.clientHeight+1)break;el.classList.add(c)}})}
+window.addEventListener('resize',fitHome);try{document.fonts.ready.then(()=>setTimeout(fitHome,50))}catch(_){}
 // 口座の行を押すと、その口座の中身（お金・特定口座の株）
 function homeAcct(i){const x=homeData().rows[i];if(!x)return;const Y=v=>'¥'+Math.round(v).toLocaleString('ja-JP');
   const my=(x.my||[]);
@@ -1194,7 +1217,8 @@ function nCard(x){const k=nKind(x.t);let bk='',name='',rest=String(x.s||'');
   else{const b2=rest.match(new RegExp('^('+NBK+')'));if(b2)bk=b2[1]}
   let head=name;
   if(!head){const a=rest.match(/あと([\d,]+)円/);head=a&&bk?`${bk}に${a[1]}円 入金`:x.t}
-  return `<div class="nc"><div class="nh"><span class="nk ${k[2]}">${k[1]}</span>${bk?`<span class="nb">${esc(bk)}</span>`:''}${x.at?`<span class="nt">${nwAt(x.at)}</span>`:''}</div><div class="nn">${esc(head)}</div>${nLines(rest).map(nLineHtml).join('')}</div>`}
+  const L=nLines(rest).filter(l=>!/^得の予想なら、フクリが自動で購入まで進めます$/.test(l));
+  return `<div class="nc"><div class="nh"><span class="nk ${k[2]}">${k[1]}</span>${bk&&!head.startsWith(bk)?`<span class="nb">${esc(bk)}</span>`:''}<span class="nn">${esc(head)}</span>${x.at?`<span class="nt">${nwAt(x.at)}</span>`:''}</div>${L.map(nLineHtml).join('')}</div>`}
 function showTodo(){
   const V=TODO.filter(vis),imp=x=>!x.n||x.w||x.c==='action'||x.c==='money',it=V.filter(imp),nw=V.filter(x=>!imp(x)),hn=TODO.filter(hidd).length;
   const row=x=>`<div class="lsw" data-k="${esc(KY(x))}"><div class="lsw-row"><div class="it ${x.w?'w':''}${x.n?' nw':''}">${unread(x)?'<i class="ud"></i>':''}${x.n||x.mny?nCard(x):`<div class="nc"><div class="tt">${esc(x.t)}</div>${nLines(x.s).map(nLineHtml).join('')}</div>`}${x.mny?'':(x.b||'')}</div></div></div>`;
