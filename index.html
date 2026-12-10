@@ -585,9 +585,9 @@ body[data-tab=pl] main,body[data-tab=fx] main{overflow:hidden!important}
 .tl .mu{color:var(--sub)}
 </style>
 <style id="apps-v4">
-.av4-tl{display:flex;align-items:baseline;gap:10px;padding:5px 0}.av4-tl .d{flex:none;width:72px;font-size:14px;font-weight:800}
+.av4-tl{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px;padding:5px 0}.av4-tl .d{flex:none;width:72px;font-size:14px;font-weight:800}
 .av4-top .av4-tl b{display:inline;flex:none;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.av4-tl .n{flex:1;min-width:0;font-size:12.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.av4-tl .n i{font-style:normal;color:var(--warn);margin-right:6px}
+.av4-tl .n{flex:1 1 100%;min-width:0;font-size:12.5px;color:var(--sub);line-height:1.4;white-space:normal;word-break:break-all}.av4-tl .n i{display:block;font-style:normal;color:var(--warn)}
 .av4-top .lt{display:block;font-size:12.5px;color:var(--sub);margin-top:4px}
 .av4-cum{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}.av4-cum span{font-size:12.5px;color:var(--sub)}.av4-top .av4-cum b{display:inline;font-size:17px;margin:0;font-weight:800;font-variant-numeric:tabular-nums}
 #apv4.c1 .av4-top .av4-tl b{font-size:19px}#apv4.c1 .av4-tl{padding:2px 0}#apv4.c1 .av4-cum{margin-top:6px;padding-top:6px}
@@ -902,7 +902,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='94';
+const VERSION='95';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1242,7 +1242,7 @@ function renderYT(){
   const ev=(x.ev||[]).filter(e=>e.d>=td).sort((p,q)=>(p.d+p.t).localeCompare(q.d+q.t));
   let w='';
   if(sec==='buy'){const e=ev[0];w=e?`${e.d===td?'今日':md(e.d)}${e.t==='朝'?' 朝':''}に売る`:'売る日を確認中'}
-  else if(sec==='won'){w=(x.need&&x.have!=null&&x.have<x.need)?'お金が入れば買う':x.s==='sub'?'繰り上がれば買う':'フクリが買う'}
+  else if(sec==='won'){w=(x.need&&x.have!=null&&x.have<x.need)?'お金が入れば買う':x.s==='sub'?'補欠（買えるか未定）':'フクリが買う'}
   else if(x.s==='unk')w='結果を確認中';
   else{let d=x.ld||((ev.find(e=>/抽選|結果|価格決定/.test(e.x))||{}).d)||c.lot;let pre='';if(!c.lot&&c.lot2){d=c.lot2[1];pre='〜'}
    w=d?`${pre}${d===td?'今夜':md(d)} 抽選`:'抽選日を確認中'}
@@ -1257,10 +1257,10 @@ function renderYT(){
  h+='<div id="apv4">';
 // 2026-12-11 本人「いついつに何円増えるが最初に分かるように」「累計も」
  const WDN='日月火水木金土',wdl=d0=>{const d=P(d0);return d?`${d.getMonth()+1}/${d.getDate()}(${WDN[d.getDay()]})`:'日付未定'};
- const byD={};Object.values(G.buy).concat(Object.values(G.won)).forEach(o=>{if(!o.has)return;const k=o.sd||'';const g=byD[k]||(byD[k]={y:0,ap:false,n:[],sub:true});g.y+=o.y;g.ap=g.ap||o.ap;g.n.push(o.c.name.replace(/ホールディングス$/,'HD').replace(/^(.{7}).+$/,'$1…'));if(!o.sub&&!/お金/.test(o.w))g.sub=false});
+ const byD={};Object.values(G.buy).concat(Object.values(G.won)).forEach(o=>{if(!o.has)return;const k=o.sd||'';const g=byD[k]||(byD[k]={y:0,ap:false,n:[],sub:true});g.y+=o.y;g.ap=g.ap||o.ap;g.n.push(o.c.name.replace(/ホールディングス$/,'HD'));if(!o.sub&&!/お金/.test(o.w))g.sub=false});
  const CH=(BK()||{}).chg||{},cum=Object.values(CH).reduce((a,v)=>a+(+v||0),0);   // 口座ごとのフクリの取引の確定した損益（ホームの「変動」と同じ元）
  h+=`<div class="glass av4-top"><small>増える予定</small>`+
-  (Object.keys(byD).length?Object.keys(byD).sort((a,b)=>(a||'9').localeCompare(b||'9')).map(d=>{const g=byD[d];return `<div class="av4-tl"><span class="d">${wdl(d)}</span><b class="${g.y>0?'up':g.y<0?'dn':''}">${fy(g.y,g.ap)}円</b><span class="n">${g.sub?'<i>繰り上がれば</i>':''}${esc(g.n.join('・'))}</span></div>`}).join(''):'<div class="av4-tl"><span class="n">今は、売る予定の株はありません</span></div>')+
+  (Object.keys(byD).length?Object.keys(byD).sort((a,b)=>(a||'9').localeCompare(b||'9')).map(d=>{const g=byD[d];return `<div class="av4-tl"><span class="d">${wdl(d)}</span><b class="${g.y>0?'up':g.y<0?'dn':''}">${fy(g.y,g.ap)}円</b><span class="n">${esc(g.n.join('・'))}${g.sub?'<i>補欠なので、買えるかは未定</i>':''}</span></div>`}).join(''):'<div class="av4-tl"><span class="n">今は、売る予定の株はありません</span></div>')+
   `<div class="av4-cum"><span>累計（フクリの取引で増えた額）</span><b class="${cum>0?'up':cum<0?'dn':''}">${fy(cum)}円</b></div></div>`;
  const sec=(t,s,L,tag,cls)=>{const a=Object.values(L);if(!a.length)return '';a.sort((p,q)=>(q.has?q.y:-1e12)-(p.has?p.y:-1e12));
   return `<div class="glass av4-s"><div class="av4-h"><b>${t}</b><small>${s}</small><em class="${cls||''}">${tag}</em></div>`+
