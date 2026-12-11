@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://pub-e3218c1bfac64ac6aeafe7dc8ae9967b.r2.dev; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
@@ -902,7 +902,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='96';
+const VERSION='97';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -951,8 +951,27 @@ let GON=false,D=null,KDD={ipo:[],yoso:{},bun:{items:[]}},TAB=(['todo','yt','ipo'
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 
+// 2026-12-11 開いた瞬間に出す：MacがR2に置いた暗号化済みの中身（5分おき）を解いて、窓口の最新が届く前に描き直す
+let LOADED=false;
+async function fastSnap(){
+  try{
+    const sp=JSON.parse(store.get('fk_snap')||'null');if(!sp||!sp.u||!sp.k||!window.crypto?.subtle||!window.DecompressionStream)return;
+    const buf=new Uint8Array(await fetch(sp.u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}));
+    if(String.fromCharCode(...buf.slice(0,4))!=='FKS1')return;
+    const kb=Uint8Array.from(atob(sp.k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-sp.k.length%4)%4)),c=>c.charCodeAt(0));
+    const key=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']);
+    const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(4,16)},key,buf.slice(16));
+    const txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    const s=JSON.parse(txt);
+    if(LOADED||!s||!s.ok||!s.status)return;           // 窓口の最新が先に届いていたら使わない
+    if(D&&D.at&&s.at&&String(s.at)<=String(D.at))return; // 手元の方が新しければそのまま
+    D=Object.assign({},s,{snap:sp});render();
+  }catch(_){}
+}
+
 async function load(force){
   if(!KEY||!SESS)return;
+  LOADED=false;
 
   try{
     const [a,b,c,d]=await Promise.all([
@@ -962,7 +981,8 @@ async function load(force){
       fetch(KD+'bunbai.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({items:[]}))]);
     if(!a.ok){if(a.err==='key'){$('#gate').classList.add('on');document.body.classList.add('lock')}if(a.err==='login'){SESS='';store.set('fk_sess','');store.set('fk_cache','');needLogin()}throw 0}
     GON=!!a.google;if(a.pref){NPREF=a.pref;store.set('fk_npref',JSON.stringify(NPREF))}
-    D=a;KDD={ipo:b,yoso:c,bun:d};
+    if(a.snap&&a.snap.u&&a.snap.k)store.set('fk_snap',JSON.stringify(a.snap));
+    D=a;KDD={ipo:b,yoso:c,bun:d};LOADED=true;
     store.set('fk_cache',JSON.stringify({D,KDD}));
     render();if(force)toast('最新にしました');
   }catch(e){if(force)toast('読み込めませんでした')}
@@ -1776,13 +1796,13 @@ let OPENBELL=false;{const q=new URLSearchParams(location.search).get('tab');if(q
 
 // 前回の中身をすぐ出してから最新を読む
 if(KEY&&!SESS&&!location.hash.includes('id_token'))needLogin();
-if(SESS){try{const c=JSON.parse(store.get('fk_cache')||'null');if(c){D=c.D;KDD=c.KDD;render()}}catch(_){}}
+if(SESS){try{const c=JSON.parse(store.get('fk_cache')||'null');if(c){D=c.D;KDD=c.KDD;render()}}catch(_){};fastSnap()}
 renderSet();go(TAB);gReturn().then(async()=>{if(SESS){await load();if(OPENBELL){OPENBELL=false;showTodo()}}});
 
 // 更新の自動反映：新しい版が出ていたら読み直す
 async function copyKeyLink(){const u=location.origin+location.pathname+'#k='+KEY;try{await navigator.clipboard.writeText(u);toast('合い鍵リンクをコピーしました')}catch(_){prompt('このリンクをコピーしてください',u)}}
 async function checkVer(){try{const v=(await fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==VERSION)location.reload()}catch(_){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkVer();if(SESS)load()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkVer();if(SESS){fastSnap();load()}}});
 checkVer();
 </script>
 </body>
