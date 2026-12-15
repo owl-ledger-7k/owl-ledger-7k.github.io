@@ -276,6 +276,7 @@ main{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-s
 .hhero{margin:6px 16px 0;padding:18px 20px 16px;border-radius:24px}
 .hbig{font-size:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.15}
 .hbig .hpc{font-size:17px;font-weight:700;margin-left:10px;letter-spacing:0}
+.hfut{display:flex;justify-content:space-between;align-items:baseline;width:100%;margin-top:8px;padding:7px 0 0;border:0;border-top:1px solid var(--line,rgba(255,255,255,.12));background:none;color:var(--sub);font:inherit;font-size:13px;font-variant-numeric:tabular-nums;text-align:left}.hfut b{font-size:15px}#p-todo.c4 .hfut{margin-top:4px;padding-top:4px;font-size:12px}
 .hsub{font-size:13px;color:var(--sub);margin-top:6px;font-variant-numeric:tabular-nums}.hsub .ar{margin:0 6px;color:var(--mute)}
 .hcap{margin:18px 22px 6px;font-weight:700;font-size:13px}
 .hlist{margin:0 16px;padding:2px 0;border-radius:22px;overflow:hidden}
@@ -902,7 +903,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='97';
+const VERSION='98';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1204,6 +1205,12 @@ function fxKataSheet(k){const K=fxKata().find(x=>x.t===k);if(!K)return;const T=t
     <div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">本番の取引だけです。%は元金（GMOコイン）に対する割合です。PF（プロフィットファクター）は、勝った額の合計÷負けた額の合計で、1より大きければ利益が出ています。</div>`)}
 const pctS=(g,i)=>{if(!i)return'';const v=Math.abs(g/i*100);return (g>0?'+':g<0?'−':'±')+(v>0&&v<1?v.toFixed(2):v.toFixed(1))+'%'};
 const clS=v=>v>0?'up':v<0?'dn':'';
+// 2026-12-15 本人「見込みもホームに」：申込タブの「買えた株・当たった株」を売った時に増えそうな額（約）。損の予想で買わない物は入れない
+function apFuture(){const A=((D&&D.status)||{}).apps;if(!A||A.err||!A.cards)return null;const td=ymd(new Date());let y=0,n=0,ap=false,sub=true;
+  A.cards.forEach(c=>c.chips.forEach(x=>{const sec={bought:'buy',won:'won',sub:'won'}[x.s];if(!sec)return;if(sec!=='buy'&&c.good===false)return;
+    const q=+x.q||100,v=(c.est&&c.pr)?Math.round((c.est-c.pr)*q):(c.gain!=null?c.gain:null);if(v==null)return;
+    y+=v;n++;if(c.kind==='IPO'?!(c.fixed||(c.lot&&c.lot<td)):!!c.approx)ap=true;if(x.s!=='sub')sub=false}));
+  return n?{y,n,ap,sub}:null}
 function renderTodo(){
   const el=$('#p-todo');const rows=(D&&D.ipo)||[];
   const all=todoItems(rows);TODO=all;const it=all.filter(vis);const n=it.filter(unread).length;appBadge(n);
@@ -1213,7 +1220,7 @@ function renderTodo(){
   if(!H.has){el.innerHTML=h+`<div class="empty">まだ口座の確認の記録がありません。<br>毎日12時と21時に自動で確認します。</div>`;HOMEH='';return}
   h+=`<div class="glass hhero"><div class="cap">フクリで増やせた額</div>
      <div class="hbig ${clS(H.gain)}">${pmY2(H.gain)}<span class="hpc">${pctS(H.gain,H.inn)}</span></div>
-     <div class="hsub">入金 ${Y(H.inn)}<span class="ar">→</span>今 ${Y(H.now)}</div></div>
+     <div class="hsub">入金 ${Y(H.inn)}<span class="ar">→</span>今 ${Y(H.now)}</div>${(()=>{const F=apFuture();return F?`<button class="hfut" onclick="go('yt')"><span>見込み${F.sub?'（補欠・買えるか未定）':'（売る前の株）'}</span><b class="${clS(F.y)}">${F.ap?'約':''}${pmY2(F.y)}</b></button>`:''})()}</div>
    ${H.fxRow?`<div class="cap hcap">FX</div><div class="glass hlist fxl"><div class="hhd"><span class="hn"></span><span class="hc">入金</span><span class="hc df">変動</span><span class="hc bl">残高</span><span class="go" aria-hidden="true" style="visibility:hidden">›</span></div><button class="hrw" onclick="go('fx')"><span class="hn">FX<em>${esc(H.fxRow.sub||'')}</em></span>
       <span class="hc">${Y(H.fxRow.inn)}</span><span class="hc df ${clS(H.fxRow.diff)}">${pmY2(H.fxRow.diff)}</span><span class="hc bl">${Y(H.fxRow.now)}</span><span class="go">›</span></button>${fxKata().map(k=>`<button class="hkt" onclick="fxKataSheet(${esc(JSON.stringify(k.t)).replace(/"/g,'&quot;')})"><span class="kn">${esc(k.t)}<small>${k.n}回・1回${pmY2(k.p/k.n)}</small></span><span class="hc df ${clS(k.p)}">${pmY2(k.p)}</span><span class="hc bl"></span><span class="go" aria-hidden="true" style="visibility:hidden">›</span></button>`).join('')}</div>`:''}
    <div class="cap hcap">証券口座</div><div class="glass hlist"><div class="hhd"><span class="hn"></span><span class="hc">入金</span><span class="hc df">変動</span><span class="hc bl">残高</span><span class="go" aria-hidden="true" style="visibility:hidden">›</span></div>`;
