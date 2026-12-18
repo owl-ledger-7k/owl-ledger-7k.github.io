@@ -547,12 +547,12 @@ body[data-tab=pl] main,body[data-tab=fx] main{overflow:hidden!important}
 /* 2026-12-18 v101 申込タブ（追跡の形） */
 .ytop{text-align:center;margin:2px 0 12px}.ytop small{display:block;font-size:12.5px;color:var(--sub);font-weight:700}.ytop b{display:block;font-size:31px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}.ytop i{display:block;font-style:normal;font-size:12.5px;color:var(--sub)}
 .yc{display:block;width:100%;text-align:left;font:inherit;color:inherit;padding:11px 15px 9px;margin-bottom:9px;border-radius:22px}
-.yt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.yt .n{font-size:16px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yt .y{flex:none;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.yt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.yt .n{display:flex;align-items:baseline;font-size:16px;font-weight:800;min-width:0}.yt .ynm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yt .kd{flex:none}.yt .y{flex:none;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
 .yt .kd{font-style:normal;font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px;background:rgba(155,123,255,.18);color:#c4b2ff;margin-left:6px;vertical-align:2px}
 .yst{position:relative;display:flex;justify-content:space-between;margin:10px -6px 0}
 .yst:before,.yst .yfl{content:"";position:absolute;left:30px;right:30px;top:6px;height:3px;border-radius:2px;background:rgba(255,255,255,.12)}
 .yst .yfl{right:auto;width:0;background:#9b7bff}.yst.s1 .yfl{width:calc((100% - 60px)/2)}.yst.s2 .yfl,.yst.s3 .yfl{width:calc(100% - 60px)}
-.yst span{position:relative;width:60px;text-align:center;font-size:11px;color:var(--mute);line-height:1.25}
+.yst span{position:relative;width:64px;text-align:center;font-size:11px;color:var(--mute);line-height:1.25}
 .yst span:before{content:"";display:block;width:13px;height:13px;border-radius:50%;background:#2a2f38;margin:0 auto 5px;border:0}
 .yst span.on:before{background:#9b7bff}.yst span.now:before{background:#9b7bff;box-shadow:0 0 0 5px rgba(155,123,255,.25)}
 .yst span b{display:block;font-weight:600}.yst span em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--sub);min-height:15px;font-variant-numeric:tabular-nums}
@@ -562,6 +562,7 @@ body[data-tab=pl] main,body[data-tab=fx] main{overflow:hidden!important}
 #apv4.c1 .yc{padding:10px 14px 8px;margin-bottom:8px}#apv4.c1 .yst{margin-top:8px}#apv4.c1 .ytop b{font-size:28px}
 #apv4.c2 .yst span b{display:none}#apv4.c2 .yt .y{font-size:18px}
 #apv4.c3 .yc.sd{display:none}
+.cal .cell .amt{padding:1px 2px}.cal .cell .amt small{font-size:.72em;letter-spacing:0;margin-left:.5px}
 </style>
 <style id="apps-css">
 .ap-nums{display:flex;gap:8px;margin:10px 16px 0}.ap-num{flex:1;padding:10px 8px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);text-align:center;min-width:0}
@@ -922,7 +923,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='101';
+const VERSION='102';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -930,8 +931,8 @@ const KD='https://inaba-tools.github.io/kabu-data/';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
 const yen=v=>Math.abs(Math.round(v)).toLocaleString('ja-JP');
-const pm=v=>(v>=0?'+':'−')+'¥'+yen(v);   // 2026-12-18 金額は全部「+¥1,234」の形にそろえる（円は付けない）
-const brk=s=>esc(s).replace(/([\d][\d,]*)円/g,'¥$1').replace(/。(?!$)/g,'。<br>');
+const pm=v=>(v>=0?'+':'−')+yen(v)+'円';   // 2026-12-18 本人「円で統一」：金額は全部「+1,234円」の形にそろえる（¥は使わない）
+const brk=s=>esc(s).replace(/。(?!$)/g,'。<br>');
 const W='日月火水木金土';
 const BACK=`<button class="bk" onclick="go('todo')"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>ホーム</button>`;
 const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
@@ -1054,10 +1055,10 @@ function kzAcct(){
 function ytNet(){const L=((((D&&D.status)||{}).yutai)||{}).list||[],td=ymd(new Date());
   return L.filter(x=>(x.status==='ordered'&&String(x.last||'')<td)||x.status==='got').reduce((a,x)=>a+(x.net!=null?+x.net:((+x.val||0)-(+x.cost||0))),0)}
 const staleTx=x=>x.since?`${x.since}から更新されていません`:'まだ読めていません';
-const pmY2=v=>(v>0?'+':v<0?'−':'±')+'¥'+Math.abs(Math.round(v)).toLocaleString('ja-JP');
+const pmY2=v=>(v>0?'+':v<0?'−':'±')+Math.abs(Math.round(v)).toLocaleString('ja-JP')+'円';
 const kzAt=d=>d?`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`:'';
 function renderIPO(){
-  const el=$('#p-ipo'),K=kzAcct(),Y=v=>'¥'+Math.round(v).toLocaleString('ja-JP'),cl=v=>v>0?'up':v<0?'dn':'';
+  const el=$('#p-ipo'),K=kzAcct(),Y=v=>Math.round(v).toLocaleString('ja-JP')+'円',cl=v=>v>0?'up':v<0?'dn':'';
   let h=BACK+`<div class="hd"><div class="eyebrow">証券口座ごと</div><h1>IPO・分売</h1></div>`;
   if(!K.has){el.innerHTML=h+`<div class="empty">まだ口座の確認の記録がありません。<br>毎日12時と21時に自動で確認します。</div>`;return}
   const show=K.rows.filter(x=>x.inn>0||x.diff||x.my.length),zero=K.rows.filter(x=>!show.includes(x));
@@ -1070,7 +1071,7 @@ function renderIPO(){
       <div class="hl"><span>入金額</span>${Y(x.inn)}</div>${x.stale?`<div class="hs">${esc(staleTx(x))}</div>`:''}
 </div>`});
   h+=`</div>`;
-  if(zero.length)h+=`<div class="hupd" style="margin-top:10px">残高¥0の口座：${esc(zero.map(x=>x.n).join('・'))}</div>`;
+  if(zero.length)h+=`<div class="hupd" style="margin-top:10px">0円の口座：${esc(zero.map(x=>x.n).join('・'))}</div>`;
   h+=`<div class="hupd">${K.last?kzAt(K.last)+' 時点（毎日12時と21時に確認）':''}</div>`;
   el.innerHTML=h;
 }
@@ -1088,7 +1089,7 @@ function todoItems(rows){
   money.forEach(m=>{const b=(m.match(/^(SBI|楽天|DMM)/)||[])[1];
     const z=String(m).normalize('NFKC'),q=z.match(/あと([\d,]+)円.*?(\d+\/\d+) ?18時の抽選に([\d,]+)円必要です[（(]今 ?([\d,]+)円[）)].*?[:：](.*)$/);
     const nm=q?q[5].replace(/\(株\)|株式会社/g,'').replace(/\s+/g,' ').trim():'';
-    it.push({w:1,mny:q?0:1,t:q?`${b}に¥${q[1]} 入金`:'お金が足りません',s:q?`${q[2]} 18時の抽選まで（今 ¥${q[4]}）。${nm}`:m,b:b&&DEP[b]?`<a class="btn s" href="${DEP[b]}" target="_blank" rel="noopener">${b}で入金</a>`:''})});
+    it.push({w:1,mny:q?0:1,t:q?`${b}に${q[1]}円 入金`:'お金が足りません',s:q?`${q[2]} 18時の抽選まで（今 ${q[4]}円）。${nm}`:m,b:b&&DEP[b]?`<a class="btn s" href="${DEP[b]}" target="_blank" rel="noopener">${b}で入金</a>`:''})});
   rows.filter(r=>r[8]==='要対応').forEach(r=>it.push({w:1,t:`${r[0]} ${r[2]}を手で購入`,s:r[10]||'',b:DEP[r[0]]?`<a class="btn s" href="${DEP[r[0]]}" target="_blank" rel="noopener">開く</a>`:''}));
   // これからの抽選（3日以内・自分が申し込んだもの）
   const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -1139,7 +1140,7 @@ function nisaDraw(){
     <path d="${d} L${X(H.length-1)} ${h} L${X(0)} ${h} Z" fill="url(#ng)"/>
     <path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
     <line id="nx" y1="0" y2="${h}" stroke="var(--sub)" stroke-width="1" opacity="0"/><circle id="nc" r="6" fill="${col}" stroke="#fff" stroke-width="2.5" opacity="0"/>`;
-  const txt=i=>{const p=H[i];return k==='g'?`<span class="${p.g>=0?'up':'dn'}">${pm(p.g)}</span>`:'¥'+yen(p.v)};
+  const txt=i=>{const p=H[i];return k==='g'?`<span class="${p.g>=0?'up':'dn'}">${pm(p.g)}</span>`:yen(p.v)+'円'};
   const show=i=>{$('#nv').innerHTML=txt(i);$('#nd').textContent=nisaFmt(H[i].t);const x=$('#nx'),c=$('#nc');x.setAttribute('x1',X(i));x.setAttribute('x2',X(i));x.setAttribute('opacity',.5);c.setAttribute('cx',X(i));c.setAttribute('cy',Y(+H[i][k]));c.setAttribute('opacity',1)};
   const reset=()=>{$('#nv').innerHTML=txt(H.length-1);$('#nd').textContent=nisaFmt(H[H.length-1].t)+' 時点。横になぞると、その時点の数字が出ます。';$('#nx').setAttribute('opacity',0);$('#nc').setAttribute('opacity',0)};
   $('#nn').innerHTML=k==='g'?'売った分の利益も含めた、始めてからの増えた額です。':'評価額は、売った分だけ減ります。値動きを見るときは「増えた額」を見てください。';
@@ -1233,7 +1234,7 @@ function apFuture(){const A=((D&&D.status)||{}).apps;if(!A||A.err||!A.cards)retu
 function renderTodo(){
   const el=$('#p-todo');const rows=(D&&D.ipo)||[];
   const all=todoItems(rows);TODO=all;const it=all.filter(vis);const n=it.filter(unread).length;appBadge(n);
-  const H=homeData(),Y=v=>'¥'+Math.round(v).toLocaleString('ja-JP');
+  const H=homeData(),Y=v=>Math.round(v).toLocaleString('ja-JP')+'円';
   let h=`<div class="hd hrow"><div><div class="eyebrow">フクリ</div><h1>ホーム</h1></div>
      <div class="hright">${H.K&&H.K.last?`<div class="hat2">${kzAt(H.K.last)} 時点<br>毎日12時と21時に確認</div>`:''}<button class="hbell" aria-label="今やること" onclick="showTodo()"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>${n?`<b class="badge">${n}</b>`:''}</button></div></div>`;
   if(!H.has){el.innerHTML=h+`<div class="empty">まだ口座の確認の記録がありません。<br>毎日12時と21時に自動で確認します。</div>`;HOMEH='';return}
@@ -1248,7 +1249,7 @@ function renderTodo(){
     h+=`<button class="hrw" onclick="${tap}"><span class="hn">${esc(x.n)}${x.sub?`<em>${esc(x.sub)}</em>`:''}${x.stale?`<small class="dn">${esc(staleTx(x))}</small>`:''}</span>
       <span class="hc">${Y(x.inn||0)}</span><span class="hc df ${clS(x.diff)}">${pmY2(x.diff)}</span><span class="hc bl">${x.now==null?'—':Y(x.now)}</span><span class="go">›</span></button>`});
   h+=`</div>`;
-  if(H.zero.length)h+=`<div class="hupd" style="margin-top:8px">残高¥0の口座：${esc(H.zero.map(x=>x.n).join('・'))}</div>`;
+  if(H.zero.length)h+=`<div class="hupd" style="margin-top:8px">0円の口座：${esc(H.zero.map(x=>x.n).join('・'))}</div>`;
   if(h===HOMEH){fitHome();return}HOMEH=h;el.innerHTML=h;fitHome();
 }
 // ホームを1画面に収める：はみ出す時は段階的に詰める（c1=余白を詰める／c2=口座の行を1行に／c3=さらに小さく）
@@ -1257,7 +1258,7 @@ function fitHome(){const el=$('#p-todo'),m=$('#main');if(!el||!m||TAB!=='todo')r
   for(const c of ['c1','c2','c3','c4','c5','c6']){if(m.scrollHeight<=m.clientHeight+1)break;el.classList.add(c)}})}
 window.addEventListener('resize',fitHome);try{document.fonts.ready.then(()=>setTimeout(fitHome,50))}catch(_){}
 // 口座の行を押すと、その口座の中身（お金・特定口座の株）
-function homeAcct(i){const x=homeData().rows[i];if(!x)return;const Y=v=>'¥'+Math.round(v).toLocaleString('ja-JP');
+function homeAcct(i){const x=homeData().rows[i];if(!x)return;const Y=v=>Math.round(v).toLocaleString('ja-JP')+'円';
   const my=(x.my||[]);
   sheet(x.n,`<div class="dtot ${clS(x.diff)}">${pmY2(x.diff)}<span style="font-size:15px;margin-left:8px">${x.inn?pctS(x.diff,x.inn):''}</span></div>
     <div class="trr"><span class="nm">入金額</span><span class="pp">${Y(x.inn||0)}</span></div>
@@ -1305,24 +1306,32 @@ function renderYT(){   // 2026-12-18 v101 本人「表をやめて新しいデ�
  const amt=o=>!o.has?'—':(o.st<3?'約':'')+pmY2(o.y);   // まだ確定していない金額には必ず「約」
  const nm=c=>esc(String(c.name||'').replace(/ホールディングス$/,'HD'));
  const kd=c=>c.kind?`<i class="kd">${esc(c.kind)}</i>`:'';
- const steps=o=>{const lab=['抽選','購入','売却'];
-  const d0=o.st===0?(o.unk?'確認中':o.lot===td?'今夜':o.lotPre+md(o.lot)):(o.st===1&&o.sub?'補欠':o.lot?md(o.lot):'');
-  const d1=o.st<1?(o.buy?md(o.buy):''):o.st===1?(o.money?'お金不足':o.buy?ds(o.buy):(o.sub?'未定':'')):(o.buy?md(o.buy):'');
+ const steps=o=>{   // 2026-12-18 本人「抽選12/10で結果出てないってどういうこと？購入してないのもよく分からない」：済んだ段は結果の言葉（当選・補欠・購入済み・売却済み）に変える
+  const lotPast=o.st===0&&o.lot&&o.lot<td;
+  const L0=o.st===0?'抽選':o.sub&&o.st===1?'補欠':'当選';
+  const d0=o.st===0?(o.unk||lotPast?'結果待ち':o.lot===td?'今夜':o.lotPre+md(o.lot)):(o.lot?md(o.lot):'');
+  const L1=o.st>=2?'購入済み':'購入';
+  const d1=o.st===1?(o.money?'お金不足':o.sub?'未定':o.buy?ds(o.buy):'予定'):(o.buy?md(o.buy):'');
+  const L2=o.st===3?'売却済み':'売却';
   const d2=o.sell?(o.st===3?md(o.sell):ds(o.sell)+(o.st===2?o.sellT:'')):'';
-  const dd=[d0,d1,d2];
+  const lab=[L0,L1,L2],dd=[d0,d1,d2];
   return `<div class="yst s${Math.min(o.st,3)}"><i class="yfl"></i>`+lab.map((l,k)=>{const c=o.st===3||k<o.st?'on':k===o.st?'now':'';
    return `<span class="${c}"><b>${l}</b><em class="${k===1&&o.st===1&&o.money?'wr':''}">${esc(dd[k]||'')}</em></span>`}).join('')+'</div>'};
- const card=(o,mu)=>`<${o.sold?'div':'button'} class="glass yc${mu?' mu':''}${o.sold?' sd':''}"${o.sold?'':` onclick="showApp(${o.i})"`}><div class="yt"><span class="n">${nm(o.c)}${kd(o.c)}</span><span class="y ${mu||!o.has?'':o.y>0?'up':o.y<0?'dn':''}">${amt(o)}</span></div>${steps(o)}</${o.sold?'div':'button'}>`;
+ const card=(o,mu)=>`<${o.sold?'div':'button'} class="glass yc${mu?' mu':''}${o.sold?' sd':''}"${o.sold?'':` onclick="showApp(${o.i})"`}><div class="yt"><span class="n"><span class="ynm">${nm(o.c)}</span>${kd(o.c)}</span><span class="y ${mu||!o.has?'':o.y>0?'up':o.y<0?'dn':''}">${amt(o)}</span></div>${steps(o)}</${o.sold?'div':'button'}>`;
  h+='<div id="apv4">';
  h+=`<div class="ytop"><small>これから増える見込み</small><b class="${tot>0?'up':tot<0?'dn':''}">${act.some(o=>o.has&&!(o.st===1&&o.sub))?'約'+pmY2(tot):'—'}</b>${act.length?(hasSub?'<i>補欠の分は入れていません</i>':''):'<i>今は、買う予定・売る予定の株はありません</i>'}</div>`;
  h+=act.map(o=>card(o)).join('');
  if(lot.length){window.__YTLOT=lot;h+=lot.slice(0,2).map(o=>card(o,true)).join('');
   if(lot.length>2)h+=`<button class="glass ymore" onclick="ytLot()"><span>抽選中 ほか${lot.length-2}件</span><span>›</span></button>`}
- h+=sold.slice(0,3).map(o=>card(o)).join('');
+ if(sold.length){window.__YTSOLD=sold;const ss=sold.reduce((a,o)=>a+(o.has?o.y:0),0);   // 2026-12-18 本人「売却済みはまとめた方が良い」：7日分を1行にまとめ、押すと一覧
+  h+=`<button class="glass ymore" onclick="ytSold()"><span>売った株 ${sold.length}件（7日）</span><span class="${ss>0?'up':ss<0?'dn':''}">${pmY2(ss)} ›</span></button>`}
  if(!L.length)h+=`<div class="av4-e">今は、申し込んでいる株はありません</div>`;
  h+='</div>';
  if(el._h===h)return;el._h=h;el.innerHTML=h;fitYT();
 }
+function ytSold(){const L=window.__YTSOLD||[],md=s=>{const m=String(s||'').match(/\d+-(\d+)-(\d+)/);return m?`${+m[1]}/${+m[2]}`:''};
+ sheet('売った株（7日）',L.map(o=>`<div class="trr"><span class="dt" style="width:40px">${md(o.sell)}</span><span class="nm">${esc(o.c.name)}<em>${esc(o.c.kind||'')}</em></span><span class="pp ${o.y>0?'up':o.y<0?'dn':''}">${o.has?pmY2(o.y):'—'}</span></div>`).join('')
+  +'<div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">売った日から7日たつと、ここから消えます。<br>それより前の分は、収支表で見られます。</div>')}
 function ytLot(){const L=window.__YTLOT||[],td=ymd(new Date()),md=s=>{const m=String(s||'').match(/\d+-(\d+)-(\d+)/);return m?`${+m[1]}/${+m[2]}`:''};
  sheet('抽選中',L.map(o=>`<div class="trr" onclick="showApp(${o.i})"><span class="dt" style="width:48px">${o.unk?'確認中':o.lot===td?'今夜':o.lotPre+md(o.lot)}</span><span class="nm">${esc(o.c.name)}<em>${esc(o.c.kind||'')}</em></span><span class="pp">${o.has?'約'+pmY2(o.y):'—'}</span></div>`).join('')
   +'<div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">金額は、当たった時の予想です。</div>')}
@@ -1339,7 +1348,7 @@ function apFit(){const pg=$('#appg');if(!pg)return;const i=Math.round(pg.scrollL
  const h=Math.max(c.scrollHeight,Math.round(bot-top-8))+'px';if(pg.style.height!==h)pg.style.height=h}
 function showApp(i){
  const c=(window.__APPS||[])[i];if(!c)return;const WDN='日月火水木金土';
- const Y=v=>'¥'+Math.abs(Math.round(v)).toLocaleString('ja-JP');
+ const Y=v=>Math.abs(Math.round(v)).toLocaleString('ja-JP')+'円';
  const dl=s=>{const m=String(s||'').match(/(\d+)-(\d+)-(\d+)/);return m?`${+m[2]}/${+m[3]}(${WDN[new Date(+m[1],+m[2]-1,+m[3]).getDay()]})`:''};
  const LB={wait:'申込済み',won:'当選',sub:'補欠',bought:'購入済み',unk:'結果未確認'};
  let h=c.chips.map(x=>`<div class="ap-dr"><div class="ap-dt"><b>${esc(x.b)}</b><span class="ap-c ${x.s}">${LB[x.s]||''}</span></div><div class="ap-ds">${x.q}株${(x.ev||[]).map(e=>`<br>${dl(e.d)} ${esc(e.t||'')} ${esc(e.x)}`).join('')}</div></div>`).join('');
@@ -1365,8 +1374,8 @@ function showDiv(){const V=((D&&D.status)||{}).div||{},L=(V.list||[]).slice().re
      :'<div style="padding:8px 0;color:var(--sub);font-size:12.5px">まだ記録がありません。<br>毎晩21時の確認で、証券会社の配当金の履歴を読みます。</div>')
    +'<div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">税金を引いたあとの、口座に入った金額です（楽天）。<br>合計は、優待クロスの配当落調整金も差し引いた金額です。<br>全部の合計には入れていません。</div>')}
 function showAcct(){const A=acct();
-  sheet('証券口座ごと',`<div class="cash">${A.map(a=>`<div class="it"><div><div style="font-weight:700">${a.b}</div><div style="font-size:12px;color:var(--sub)">${a.inn==null?(a.b==='楽天'||!AUTO.includes(a.b)?'設定の証券口座で金額を入れてください':'次の確認のあとに出ます'):'入れた額 '+'¥'+yen(a.inn)}</div></div>
-     <div style="text-align:right"><b style="font-size:17px">${a.now==null?'—':'¥'+yen(a.now)}</b><div style="font-size:12.5px;font-weight:700">${a.inn==null?'':gainLine(a.pl,a.inn)}</div></div></div>`).join('')}</div>
+  sheet('証券口座ごと',`<div class="cash">${A.map(a=>`<div class="it"><div><div style="font-weight:700">${a.b}</div><div style="font-size:12px;color:var(--sub)">${a.inn==null?(a.b==='楽天'||!AUTO.includes(a.b)?'設定の証券口座で金額を入れてください':'次の確認のあとに出ます'):'入れた額 '+yen(a.inn)+'円'}</div></div>
+     <div style="text-align:right"><b style="font-size:17px">${a.now==null?'—':yen(a.now)+'円'}</b><div style="font-size:12.5px;font-weight:700">${a.inn==null?'':gainLine(a.pl,a.inn)}</div></div></div>`).join('')}</div>
    <div class="ts" style="padding-top:10px;font-size:12px;color:var(--sub)">フクリで使っている分だけの金額です。<br>入金額は、口座の残高から自動で出しています。</div>`)}
 let TODO=[];
 // 今やること：左スワイプで「非表示」「削除」（LINE風・共通部品LSwipe。2026/11/25）。見ただけでは消えない。
@@ -1391,7 +1400,7 @@ function nLines(s){const out=[];let cur='',d=0;
     cur+=ch;if(ch==='。'&&!d){out.push(cur.trim());cur=''}}
   if(cur.trim())out.push(cur.trim());
   return out.map(l=>YENS(l.replace(/^[（(]([^（）()]*)[）)]$/,'$1').replace(/。$/,''))).filter(Boolean)}
-const YENS=t=>String(t).replace(/(\d[\d,]*)円/g,'¥$1');   // 2026-12-18 知らせの文の「5,000円」も「¥5,000」にそろえる
+const YENS=t=>String(t).replace(/¥([\d][\d,]*)/g,'$1円');   // 2026-12-18 金額は「○円」にそろえる
 function nLineHtml(l){const u=l.match(/https?:\/\/[^\s）)]+/);
   if(u){const pre=l.slice(0,u.index).replace(/[：:]\s*$/,'').trim();return `<a class="nlk" href="${esc(u[0])}" target="_blank" rel="noopener">${esc(pre||'開く')} ›</a>`}
   if(/^[（(]/.test(l)&&l.length>40)return `<details class="nd"><summary>手順を見る</summary><div class="nl s">${esc(l.replace(/^[（(]|[）)]$/g,''))}</div></details>`;
@@ -1405,7 +1414,7 @@ function nCard(x){const k=nKind(x.t);let bk='',name='',rest=String(x.s||'');
     if(q){name=q[1].trim();let r=rest.slice(q[0].length);if(q[0].endsWith('（'))r='（'+r;rest=(q[2]?q[2]+'。':'')+r.replace(/^[。：]/,'')}}
   else{const b2=rest.match(new RegExp('^('+NBK+')'));if(b2)bk=b2[1]}
   let head=name;
-  if(!head){const a=rest.match(/あと([\d,]+)円/);head=a&&bk?`${bk}に¥${a[1]} 入金`:x.t}
+  if(!head){const a=rest.match(/あと([\d,]+)円/);head=a&&bk?`${bk}に${a[1]}円 入金`:x.t}
   const L=nLines(rest).filter(l=>!/^得の予想なら、フクリが自動で購入まで進めます$/.test(l));
   return `<div class="nc${L.length>1?' fold':''}"${L.length>1?' onclick="nTog(this,event)"':''}><div class="nh"><span class="nk ${k[2]}">${k[1]}</span>${bk&&!head.startsWith(bk)?`<span class="nb">${esc(bk)}</span>`:''}<span class="nn">${esc(YENS(head))}</span>${x.at?`<span class="nt">${nwAt(x.at)}</span>`:''}${L.length>1?'<span class="nmore"></span>':''}</div>${nBody(L)}</div>`}
 function showTodo(){
@@ -1449,19 +1458,19 @@ const ST_TAG={本番:'g',試運転中:'p',開設済み:'p',申込済み:'n',や�
 function acctSt(b){const v=String(((D&&D.cfg)||{})['状況：'+b]??'').trim();if(v)return v;if(AUTO.includes(b))return acctOn(b)?'本番':'やめた';return acctOn(b)?'開設済み':'やめた'}
 function acctPlan(b){return cfgNum('予定：'+b)}
 function acctCash(b){const c=(((D&&D.status)||{}).cash||{})[b];return c&&c.yen!=null?+c.yen:null}
-const man=v=>{v=Math.round(+v||0);return Math.abs(v)>=10000?'¥'+(Math.round(v/1000)/10).toLocaleString()+'万':'¥'+yen(v)};
+const man=v=>{v=Math.round(+v||0);return Math.abs(v)>=10000?(Math.round(v/1000)/10).toLocaleString()+'万円':yen(v)+'円'};
 function acctSub(b){const st=acctSt(b);if(st==='やめた')return '';const p=acctPlan(b),c=acctCash(b),y=acctYen(b),o=[];
   if(c!=null)o.push('今 '+man(c));else if(y)o.push('入金 '+man(+y));if(p!=null)o.push(p?'予定 '+man(p):'入金不要');return o.join('／')}
 const ACCT_HINT={SBI:'空欄なら、口座のお金から自動で計算します。',楽天:'NISAの分は入れず、フクリで使う金額だけ入れてください。',DMM:'空欄なら、口座のお金から自動で計算します。'};
 function acctOn(b){const v=String(((D&&D.cfg)||{})['取扱：'+b]??'').trim();return AUTO.includes(b)?v!=='しない':v==='する'}
 function acctYen(b){const v=((D&&D.cfg)||{})['元金：'+b];return v==null||String(v).trim()===''?'':String(Math.round(+String(v).replace(/[^\d.-]/g,'')||0))}
-function acctState(b){const y=acctYen(b);if(!acctOn(b))return AUTO.includes(b)?'取り扱わない':'口座なし';return (AUTO.includes(b)?'自動':'口座あり')+(y?'・'+'¥'+yen(+y):'')}
+function acctState(b){const y=acctYen(b);if(!acctOn(b))return AUTO.includes(b)?'取り扱わない':'口座なし';return (AUTO.includes(b)?'自動':'口座あり')+(y?'・'+yen(+y)+'円':'')}
 function acctRow(b){const st=acctSt(b);return `<button class="navr" onclick="goSet('a:${b}')"><span class="t">${b}<span class="tag ${ST_TAG[st]||'n'}">${esc(st)}</span></span><span class="s">${acctSub(b)}</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`}
 function acctList(){
   const live=ALLB.filter(b=>acctSt(b)!=='やめた'),off=ALLB.filter(b=>acctSt(b)==='やめた');
   live.sort((a,b)=>ST_ORDER.indexOf(acctSt(a))-ST_ORDER.indexOf(acctSt(b)));
   const plan=live.reduce((a,b)=>a+(acctPlan(b)||0),0),n=k=>live.filter(b=>acctSt(b)===k).length;
-  return `<div class="foot" style="margin:0 0 8px">本番${n('本番')}社・試運転/開設済み${n('試運転中')+n('開設済み')}社・申込済み${n('申込済み')}社。<br>入金予定の合計は¥${yen(plan)}です。</div>
+  return `<div class="foot" style="margin:0 0 8px">本番${n('本番')}社・試運転/開設済み${n('試運転中')+n('開設済み')}社・申込済み${n('申込済み')}社。<br>入金予定の合計は${yen(plan)}円です。</div>
    <div class="card glass set lst" id="acbox" style="margin-top:4px">${live.map(acctRow).join('')}</div>
    ${off.length?`<details class="acoff"><summary>やめた口座（${off.length}社）</summary><div class="card glass set lst" style="margin-top:6px">${off.map(acctRow).join('')}</div></details>`:''}
    <div class="foot">状況は、口座が開いたり自動に対応したりするとClaudeが更新します。<br>「本番」の口座は毎晩21時に自動で申し込みます。</div>`;
@@ -1469,8 +1478,8 @@ function acctList(){
 function acctDetail(b){const au=AUTO.includes(b),st=acctSt(b),p=acctPlan(b),c=acctCash(b),memo=String(((D&&D.cfg)||{})['状況メモ：'+b]??'').trim();
   return `<div class="card glass set" style="margin-top:4px">
    <div class="row"><div><div class="t">状況</div><div class="s">${{本番:'毎晩21時に自動で申し込んでいます。',試運転中:'自動の申込を試しています。<br>問題なければ本番に加えます。',開設済み:'口座はできています。<br>自動の申込はこれから対応します。',申込済み:'口座の開設を待っています。',やめた:'この口座は使いません。'}[st]||''}</div></div><span class="tag ${ST_TAG[st]||'n'}">${esc(st)}</span></div>
-   <div class="row"><div><div class="t">入金予定</div><div class="s">抽選の時に口座に入れておく金額です。</div></div><b>${p==null?'—':p?'¥'+yen(p):'不要'}</b></div>
-   ${c!=null?`<div class="row"><div><div class="t">今の口座のお金</div><div class="s">毎日12時と21時の確認で更新します。</div></div><b>¥${yen(c)}</b></div>`:''}</div>
+   <div class="row"><div><div class="t">入金予定</div><div class="s">抽選の時に口座に入れておく金額です。</div></div><b>${p==null?'—':p?yen(p)+'円':'不要'}</b></div>
+   ${c!=null?`<div class="row"><div><div class="t">今の口座のお金</div><div class="s">毎日12時と21時の確認で更新します。</div></div><b>${yen(c)}円</b></div>`:''}</div>
    <div class="card glass set acrow" data-b="${b}" style="margin-top:12px">
    <div class="row"><div><div class="t">${au?'取り扱う':'口座あり'}</div><div class="s">${au?'オフにすると、次の自動処理から申込などを止めます。':'自動の申込はまだ対応していません。<br>オンにすると、入金額が合計に入ります。'}</div></div>
     <button class="sw ${acctOn(b)?'on':''}" aria-label="${b}" onclick="acctSave('${b}',{on:!this.classList.contains('on')},this)"></button></div>
@@ -1498,7 +1507,7 @@ function appBadge(n){try{if(!navigator.setAppBadge)return;(n?navigator.setAppBad
 // 収支表＝期間（月・年・全期間）と種類で絞り込み、件数・利益が出た件数・平均・最高・最低・累計、グラフ、銘柄（型）ごとの順位。
 const CV={pl:{mode:'cal',mon:null,p:'month',tag:'all'},fx:{mode:'cal',mon:null,p:'month',tag:'all'}};
 const ARW=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-const pmY=v=>(v>0?'+':v<0?'−':'')+'¥'+Math.abs(Math.round(v)).toLocaleString();
+const pmY=v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v)).toLocaleString()+'円';
 const cmp=v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v)).toLocaleString();
 const sumV=a=>a.reduce((s,x)=>s+(x.cnt?x.v:0),0);
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1552,7 +1561,7 @@ function calHtml(w,anim){
     const cls=['cell',out?'out':'',ds===today?'today':'',C.length?(v>0?'pos':v<0?'neg':'zero'):'',L.some(x=>x.est)?'est':''].join(' ');
     const col=!out&&ds!==today&&wd===0?' style="color:var(--sun)"':!out&&ds!==today&&wd===6?' style="color:var(--sat)"':'';
     cells+=`<button class="${cls}" ${out?'tabindex="-1"':`onclick="calDay('${w}','${ds}')"`}><span class="num"${col}>${dt.getDate()}</span>`
-      +(C.length?`<span class="amt">${pmY(v)}</span>`:'')+`</button>`;
+      +(C.length?`<span class="amt">${pmY(v).replace(/円$/,'<small>円</small>')}</span>`:'')+`</button>`;
   }
   let strip,left='',sub2='';
   if(w==='pl'){const A=acct(),set=A.filter(a=>a.inn!=null),inn=set.reduce((a,x)=>a+x.inn,0),cumAll=sumV(rows);
