@@ -555,7 +555,7 @@ body[data-tab=pl] main,body[data-tab=fx] main{overflow:hidden!important}
 .yst span{position:relative;width:64px;text-align:center;font-size:11px;color:var(--mute);line-height:1.25}
 .yst span:before{content:"";display:block;width:13px;height:13px;border-radius:50%;background:#2a2f38;margin:0 auto 5px;border:0}
 .yst span.on:before{background:#9b7bff}.yst span.now:before{background:#9b7bff;box-shadow:0 0 0 5px rgba(155,123,255,.25)}
-.yst span b{display:block;font-weight:600}.yst span em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--sub);min-height:15px;font-variant-numeric:tabular-nums}
+.yst span b{display:block;font-weight:600}.yst span em{display:block;white-space:pre-line;font-style:normal;font-size:12px;font-weight:700;color:var(--sub);min-height:15px;font-variant-numeric:tabular-nums}
 .yst span.now b,.yst span.now em{color:#c4b2ff;font-weight:800}.yst span em.wr,.yst span.now em.wr{color:var(--dn)}
 .yc.mu .n,.yc.mu .y{color:var(--sub)}.yc.sd{opacity:.75}
 .ymore{display:flex;justify-content:space-between;width:100%;font:inherit;color:var(--sub);font-size:13.5px;font-weight:700;padding:13px 18px;margin-bottom:10px;border-radius:18px}
@@ -923,7 +923,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='102';
+const VERSION='103';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1309,7 +1309,7 @@ function renderYT(){   // 2026-12-18 v101 本人「表をやめて新しいデ�
  const steps=o=>{   // 2026-12-18 本人「抽選12/10で結果出てないってどういうこと？購入してないのもよく分からない」：済んだ段は結果の言葉（当選・補欠・購入済み・売却済み）に変える
   const lotPast=o.st===0&&o.lot&&o.lot<td;
   const L0=o.st===0?'抽選':o.sub&&o.st===1?'補欠':'当選';
-  const d0=o.st===0?(o.unk||lotPast?'結果待ち':o.lot===td?'今夜':o.lotPre+md(o.lot)):(o.lot?md(o.lot):'');
+  const d0=o.st===0?((o.unk||lotPast)&&o.lot?o.lotPre+md(o.lot)+'\n結果待ち':o.unk?'結果待ち':o.lot===td?'今夜':o.lotPre+md(o.lot)):(o.lot?md(o.lot):'');   // 本人「抽選結果はいつかわからないの？」：抽選日は消さずに出す
   const L1=o.st>=2?'購入済み':'購入';
   const d1=o.st===1?(o.money?'お金不足':o.sub?'未定':o.buy?ds(o.buy):'予定'):(o.buy?md(o.buy):'');
   const L2=o.st===3?'売却済み':'売却';
