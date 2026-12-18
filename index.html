@@ -923,7 +923,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='103';
+const VERSION='104';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1561,7 +1561,7 @@ function calHtml(w,anim){
     const cls=['cell',out?'out':'',ds===today?'today':'',C.length?(v>0?'pos':v<0?'neg':'zero'):'',L.some(x=>x.est)?'est':''].join(' ');
     const col=!out&&ds!==today&&wd===0?' style="color:var(--sun)"':!out&&ds!==today&&wd===6?' style="color:var(--sat)"':'';
     cells+=`<button class="${cls}" ${out?'tabindex="-1"':`onclick="calDay('${w}','${ds}')"`}><span class="num"${col}>${dt.getDate()}</span>`
-      +(C.length?`<span class="amt">${pmY(v).replace(/円$/,'<small>円</small>')}</span>`:'')+`</button>`;
+      +(C.length?`<span class="amt">${pmY(v).replace(/円$/,'')}</span>`:'')+`</button>`;
   }
   let strip,left='',sub2='';
   if(w==='pl'){const A=acct(),set=A.filter(a=>a.inn!=null),inn=set.reduce((a,x)=>a+x.inn,0),cumAll=sumV(rows);
