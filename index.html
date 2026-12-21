@@ -882,6 +882,8 @@ function LGBar(nav,o){
    使い方：LSwipe(親要素, {acts:[{t:'非表示',c:'g',fn:(key,box)=>{}},{t:'削除',c:'r',fn:(key,box)=>{}}]})
    行の書き方：<div class="lsw" data-k="キー"><div class="lsw-row">中身</div></div>
    LSwipe.remove(box,then) で行をたたんで消せる。 */
+// 2026-12-22 右スワイプの帯：既読はオレンジ系、未読は今の青のまま
+function _lswLbl(ld,t){ld.textContent=t;ld.style.background=t==='既読'?'#F28C28':''}
 function LSwipe(root,o){
   const acts=o.acts||[];if(!root)return;
   root.querySelectorAll('.lsw').forEach(box=>{
@@ -890,7 +892,7 @@ function LSwipe(root,o){
     const ad=document.createElement('div');ad.className='lsw-acts';
     ad.innerHTML=acts.map((a,i)=>`<button type="button" class="${a.c||'g'}" data-i="${i}">${a.t}</button>`).join('');
     box.insertBefore(ad,row);
-    const R=o.right;let ld=null;if(R){ld=document.createElement('div');ld.className='lsw-left';ld.textContent=typeof R.t==='function'?R.t(box.dataset.k,box):R.t;box.insertBefore(ld,row)}
+    const R=o.right;let ld=null;if(R){ld=document.createElement('div');ld.className='lsw-left';_lswLbl(ld,typeof R.t==='function'?R.t(box.dataset.k,box):R.t);box.insertBefore(ld,row)}
     const bs=[...ad.children],W=()=>ad.offsetWidth||acts.length*72+10;
     let x0=null,y0=0,dx=0,base=0,lock=0,pid=null;
     const show=(x,anim)=>{const w=W(),k=Math.min(1,Math.max(0,-x/w));
@@ -900,7 +902,7 @@ function LSwipe(root,o){
     const open=()=>{if(LSwipe.cur&&LSwipe.cur!==api)LSwipe.cur.close();show(-W(),true);box.classList.add('open');LSwipe.cur=api};
     const close=()=>{show(0,true);box.classList.remove('open');if(LSwipe.cur===api)LSwipe.cur=null};
     const api={close,box};
-    row.addEventListener('pointerdown',e=>{if(e.button)return;if(ld&&typeof R.t==='function')ld.textContent=R.t(box.dataset.k,box);x0=e.clientX;y0=e.clientY;dx=0;lock=0;pid=e.pointerId;base=box.classList.contains('open')?-W():0;
+    row.addEventListener('pointerdown',e=>{if(e.button)return;if(ld&&typeof R.t==='function')_lswLbl(ld,R.t(box.dataset.k,box));x0=e.clientX;y0=e.clientY;dx=0;lock=0;pid=e.pointerId;base=box.classList.contains('open')?-W():0;
       if(LSwipe.cur&&LSwipe.cur!==api)LSwipe.cur.close()});
     row.addEventListener('pointermove',e=>{if(x0==null||e.pointerId!==pid)return;const mx=e.clientX-x0,my=e.clientY-y0;
       if(!lock){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)*1.3){lock=1;box.classList.add('drag');try{row.setPointerCapture(pid)}catch(_){}}
@@ -923,7 +925,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='105';
+const VERSION='106';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1427,7 +1429,7 @@ function showTodo(){
     +(it.length||nw.length?'<div class="swhint">押すと全文が開きます。<br>左にスワイプで削除、右にスワイプで既読・未読の切り替えです。</div>':''));
   const acts={acts:[
     {t:'削除',c:'r',fn:(k,box)=>LSwipe.remove(box,()=>{if(!DEL.includes(k))DEL.push(k);HID=HID.filter(x=>x!==k);saveHid();showTodo();toast('削除しました')})}],
-    right:{t:k=>READ.includes(k)?'未読にする':'既読にする',fn:(k,box)=>{const it=box.querySelector('.it');
+    right:{t:k=>READ.includes(k)?'未読':'既読',fn:(k,box)=>{const it=box.querySelector('.it');
       if(READ.includes(k)){markUnread(k);if(it&&!it.querySelector('.ud'))it.insertAdjacentHTML('afterbegin','<i class="ud"></i>')}
       else{markRead([k]);const d=box.querySelector('.ud');if(d)d.remove()}
       const rb=document.querySelector('.readall');const n=TODO.filter(vis).filter(unread).length;if(rb&&/既読/.test(rb.textContent))rb.textContent=`すべて既読（${n}）`}}};
