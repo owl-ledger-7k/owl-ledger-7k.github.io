@@ -778,10 +778,13 @@ nav.lg.lg-drag .lg-pill{opacity:0!important}
 /* 2026-12-11 v89 右スワイプの帯がボタンの上に重なって押せなかったのを直す・折りたたみ */
 .lsw-left{pointer-events:none}
 .nc.fold:not(.open) .nrest{display:none}
-.nc.fold:not(.open) .n1 .nl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc:not(.open) .n1 .nl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nc.fold:not(.open) .n1 .nd,.nc.fold:not(.open) .n1 .nlk{display:none}
 .nmore{flex:none;width:7px;height:7px;margin:0 2px 2px 4px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
 .nc.open .nmore{transform:rotate(-135deg);margin-bottom:-3px}
+/* 2026-12-22 v107 開いた時は見出しも本文も省略せず折り返して全文 */
+.nc.open .nn{white-space:normal;overflow:visible}
+.nc .nn,.nc .nl{overflow-wrap:anywhere}
 .lsw-acts button{width:72px}
 
 /* 2026-12-11 v90 申込タブ（1行リスト） */
@@ -925,7 +928,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='106';
+const VERSION='107';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1410,6 +1413,10 @@ function nLineHtml(l){const u=l.match(/https?:\/\/[^\s）)]+/);
 // 2026-12-11 v89 どの知らせも同じ行数（見出し＋1行）にまとめ、残りは押すと開く
 function nBody(L){if(!L.length)return'';return `<div class="n1">${nLineHtml(L[0])}</div>`+(L.length>1?`<div class="nrest">${L.slice(1).map(nLineHtml).join('')}</div>`:'')}
 function nTog(el,e){if(e&&e.target.closest('a,summary,button'))return;el.classList.toggle('open')}
+// 2026-12-22 v107 本文が1行でも、見出しか1行目がはみ出して「…」なら押して開けるようにする（描いた後に幅を測る）
+function nMark(){document.querySelectorAll('#todol .nc:not(.fold),#newsl .nc:not(.fold)').forEach(el=>{
+  if(![...el.querySelectorAll('.nn,.n1 .nl')].some(e=>e.scrollWidth>e.clientWidth))return;
+  el.classList.add('fold');el.setAttribute('onclick','nTog(this,event)');el.querySelector('.nh').insertAdjacentHTML('beforeend','<span class="nmore"></span>')})}
 function nCard(x){const k=nKind(x.t);let bk='',name='',rest=String(x.s||'');
   const m=rest.match(new RegExp('^('+NBK+')\\s+([\\s\\S]*)$'));
   if(m){bk=m[1];rest=m[2];const q=rest.match(/^(.+?)(?:を(\d+株)|[。：（]|$)/);
@@ -1435,6 +1442,7 @@ function showTodo(){
       const rb=document.querySelector('.readall');const n=TODO.filter(vis).filter(unread).length;if(rb&&/既読/.test(rb.textContent))rb.textContent=`すべて既読（${n}）`}}};
   if($('#todol'))LSwipe($('#todol'),acts);
   if($('#newsl'))LSwipe($('#newsl'),acts);
+  nMark();if(document.fonts)document.fonts.ready.then(nMark);
 }
 // 2026/12/05 お知らせ（対応が要らないもの）を全部消す。対応が必要なもの（上の今やること）は残す
 function delAllNews(){const V=TODO.filter(vis).filter(x=>x.n&&!(x.w||x.c==='action'||x.c==='money'));if(!V.length)return;
