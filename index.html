@@ -928,7 +928,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='107';
+const VERSION='108';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1759,7 +1759,12 @@ function syncSet(){const el=$('#p-set');if(!el||!el.innerHTML){renderSet();retur
   const h=$('#bellhd');if(h)h.textContent=BELL?'オン':'オフ';
   syncAcct();el.querySelectorAll('.nrow').forEach(r=>{r.style.opacity=BELL?'':'.4';const b=r.querySelector('.sw');if(b){b.disabled=!BELL;b.classList.toggle('on',NPREF[b.dataset.k]!==false)}});}
 let SETDONE='';
-function render(){document.querySelectorAll('.page.on').forEach(e=>{if(e._shown&&Date.now()-e._shown>650)e.classList.add('calm')});renderTodo();renderIPO();renderYT();renderFX();renderPL();const k=(SESS?1:0)+'|'+GON;if(SETDONE!==k){SETDONE=k;renderSet()}else syncSet()}
+// 2026-12-22 v108 窓口はお知らせの本文を200字で切るので、Macは全文を申込のカード（kind=_nf）に相乗りさせて送る。ここで news に戻してカードから外す
+// 窓口・R2・端末の保存のどれで受け取っても必ずここを通る。元の中身は書き換えず写しを作る（保存したままの物は次に読んでもまた効く）
+function nfJoin(){const S=D&&D.status,A=S&&S.apps;if(!A||!Array.isArray(A.cards)||!A.cards.some(c=>c.kind==='_nf'))return;
+  const F={};A.cards.forEach(c=>{if(c.kind==='_nf')F[c.nid]=c.b});
+  D={...D,status:{...S,apps:{...A,cards:A.cards.filter(c=>c.kind!=='_nf')},news:(S.news||[]).map(x=>F[x.id]?{...x,b:F[x.id]}:x)}}}
+function render(){nfJoin();document.querySelectorAll('.page.on').forEach(e=>{if(e._shown&&Date.now()-e._shown>650)e.classList.add('calm')});renderTodo();renderIPO();renderYT();renderFX();renderPL();const k=(SESS?1:0)+'|'+GON;if(SETDONE!==k){SETDONE=k;renderSet()}else syncSet()}
 function go(p){if((p==='pl'||p==='fx')&&CV[p]){const S=CV[p],n=new Date(),cur=new Date(n.getFullYear(),n.getMonth(),1),old=S.mon;S.mode='cal';S.mon=cur;if($('#mo-'+p))redrawMoney(p,!old?'jump':cur>old?'next':cur<old?'prev':'jump')}TAB=p;if(p!=='ipo'&&p!=='fx')store.set('fk_tab',p);document.body.dataset.tab=p;
   document.querySelectorAll('.page').forEach(e=>{const on=e.id==='p-'+p;if(on&&(!e.classList.contains('on')||!e._shown)){e.classList.remove('calm');e._shown=Date.now()}e.classList.toggle('on',on)});
   const bs=[...document.querySelectorAll('nav button')];const np=(p==='ipo'||p==='fx')?'todo':p;bs.forEach(b=>b.classList.toggle('on',b.dataset.p===np));
