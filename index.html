@@ -542,7 +542,7 @@ body[data-tab=pl] main,body[data-tab=fx] main{overflow:hidden!important}
 .nlk{display:inline-block;margin-top:9px;padding:8px 14px;border-radius:10px;background:rgba(167,139,250,.2);color:#C4B5FD;font-size:13px;font-weight:700;text-decoration:none}
 .nd{margin-top:6px}.nd summary{font-size:12.5px;color:var(--mute);list-style:none;cursor:pointer}.nd summary::-webkit-details-marker{display:none}.nd summary::before{content:'› ';display:inline-block}.nd[open] summary::before{transform:rotate(90deg)}
 .todo .it.nw,.todo .it.w{align-items:flex-start}
-#newsl,#todol{clear:both}.todo .it.nw{align-items:flex-start;padding-top:13px;padding-bottom:13px}
+#todol{clear:both}.todo .it.nw{align-items:flex-start;padding-top:13px;padding-bottom:13px}
 
 /* 2026-12-18 v101 申込タブ（追跡の形） */
 .ytop{text-align:center;margin:2px 0 12px}.ytop small{display:block;font-size:12.5px;color:var(--sub);font-weight:700}.ytop b{display:block;font-size:31px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}.ytop i{display:block;font-style:normal;font-size:12.5px;color:var(--sub)}
@@ -928,7 +928,7 @@ LSwipe.remove=(box,then)=>{if(LSwipe.cur&&LSwipe.cur.box===box)LSwipe.cur=null;c
 </script>
 <script>LGBar(document.getElementById('nav'),{sel:'button',acc:'#A78BFA'})</script>
 <script>
-const VERSION='108';
+const VERSION='109';
 const CLIENT_ID='187861904258-0eilchk073j1hbginl1hncskf7jpp4ja.apps.googleusercontent.com';  // GoogleログインのクライアントID（公開してよい値）
 const VAPID='BFPiiQbgaxGzyfVZaA--hO4tmo7iamPgNVKypX8MHbwrcy3IF3d3544WBQX1cVLJmfDnfnRuZaPrTR9KNwHJlyc';
 const API='https://script.google.com/macros/s/AKfycbwTnqvwT5kAsd0AKqWztPr5yxcw4FKEM4ISuuMwrtFsUGmYTjdeAzXfhypG1TIj_B7d/exec';
@@ -1238,7 +1238,7 @@ function apFuture(){const A=((D&&D.status)||{}).apps;if(!A||A.err||!A.cards)retu
   return n?{y,n,ap,sub}:null}
 function renderTodo(){
   const el=$('#p-todo');const rows=(D&&D.ipo)||[];
-  const all=todoItems(rows);TODO=all;const it=all.filter(vis);const n=it.filter(unread).length;appBadge(n);
+  TODO=todoItems(rows);const n=todoNow().filter(unread).length;appBadge(n);
   const H=homeData(),Y=v=>Math.round(v).toLocaleString('ja-JP')+'円';
   let h=`<div class="hd hrow"><div><div class="eyebrow">フクリ</div><h1>ホーム</h1></div>
      <div class="hright">${H.K&&H.K.last?`<div class="hat2">${kzAt(H.K.last)} 時点<br>毎日12時と21時に確認</div>`:''}<button class="hbell" aria-label="今やること" onclick="showTodo()"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>${n?`<b class="badge">${n}</b>`:''}</button></div></div>`;
@@ -1391,14 +1391,16 @@ let READ=[];try{READ=JSON.parse(store.get('fk_read')||'[]')}catch(_){}
 const unread=x=>!READ.includes(KY(x));
 function markUnread(k){READ=READ.filter(x=>x!==k);store.set('fk_read',JSON.stringify(READ));renderTodo()}
 function markRead(ks){ks.forEach(k=>{if(!READ.includes(k))READ.push(k)});READ=READ.slice(-400);store.set('fk_read',JSON.stringify(READ));renderTodo()}
-function readAll(){markRead(TODO.filter(vis).map(KY));showTodo();toast('すべて既読にしました')}
+function readAll(){markRead(todoNow().map(KY));showTodo();toast('すべて既読にしました')}
 function saveHid(){store.set('fk_hid',JSON.stringify(HID));store.set('fk_del',JSON.stringify(DEL));renderTodo()}
 const KY=x=>x.k||x.t,vis=x=>!DEL.includes(KY(x)),hidd=x=>false;  // 2026-12-11 非表示はやめた（削除だけ）
+// 2026-12-23 v109 本人「ベルは今やることだけ」：一覧・ベルの数字・アイコンの数字・すべて既読は、全部この条件（報告の知らせは出さない・数えない）
+const todoNow=()=>TODO.filter(x=>vis(x)&&(!x.n||x.w||['action','money','point'].includes(x.c)));   // point＝チャレンジポイントの使いどき（本人が決める物）
 const nwAt=t=>{const m=String(t||'').match(/\d+-(\d+)-(\d+)T(\d+:\d+)/);return m?`${+m[1]}/${+m[2]} ${m[3]}`:''};
 
 // 2026-12-10 v87 お知らせの文を読みやすく分ける（かっこの中の「。」では改行しない・URLはボタン）
 const NBK='SBI|楽天|DMM|野村|みずほ|大和|eスマート|日興|岩井コスモ|松井|ネオトレ';
-function nKind(t){return [[/補欠当選/,'補欠当選','p'],[/当選/,'当選','g'],[/分売.*申し込/,'分売に申込','n'],[/申し込みました|申込の試運転/,'申込','n'],[/購入しました/,'購入','b'],[/辞退/,'辞退','n'],[/対象外/,'抽選対象外','r'],[/お金|入金/,'入金が必要','o'],[/手で|続けて失敗|うまくいき|止ま/,'要対応','r'],[/売/,'売却','g']].find(k=>k[0].test(t))||[0,'お知らせ','n']}
+function nKind(t){return [[/補欠当選/,'補欠当選','p'],[/当選/,'当選','g'],[/分売.*申し込/,'分売に申込','n'],[/申し込みました|申込の試運転/,'申込','n'],[/購入しました/,'購入','b'],[/辞退/,'辞退','n'],[/対象外/,'抽選対象外','r'],[/お金|入金/,'入金が必要','o'],[/手で|続けて失敗|うまくいき|止ま|確認が必要/,'要対応','r'],[/売/,'売却','g']].find(k=>k[0].test(t))||[0,'お知らせ','n']}
 function nLines(s){const out=[];let cur='',d=0;
   for(const ch of String(s||'')){if(ch==='（'||ch==='(')d++;if((ch==='）'||ch===')')&&d)d--;
     if(ch==='\n'){if(cur.trim())out.push(cur.trim());cur='';continue}
@@ -1414,7 +1416,7 @@ function nLineHtml(l){const u=l.match(/https?:\/\/[^\s）)]+/);
 function nBody(L){if(!L.length)return'';return `<div class="n1">${nLineHtml(L[0])}</div>`+(L.length>1?`<div class="nrest">${L.slice(1).map(nLineHtml).join('')}</div>`:'')}
 function nTog(el,e){if(e&&e.target.closest('a,summary,button'))return;el.classList.toggle('open')}
 // 2026-12-22 v107 本文が1行でも、見出しか1行目がはみ出して「…」なら押して開けるようにする（描いた後に幅を測る）
-function nMark(){document.querySelectorAll('#todol .nc:not(.fold),#newsl .nc:not(.fold)').forEach(el=>{
+function nMark(){document.querySelectorAll('#todol .nc:not(.fold)').forEach(el=>{
   if(![...el.querySelectorAll('.nn,.n1 .nl')].some(e=>e.scrollWidth>e.clientWidth))return;
   el.classList.add('fold');el.setAttribute('onclick','nTog(this,event)');el.querySelector('.nh').insertAdjacentHTML('beforeend','<span class="nmore"></span>')})}
 function nCard(x){const k=nKind(x.t);let bk='',name='',rest=String(x.s||'');
@@ -1427,27 +1429,21 @@ function nCard(x){const k=nKind(x.t);let bk='',name='',rest=String(x.s||'');
   const L=nLines(rest).filter(l=>!/^得の予想なら、フクリが自動で購入まで進めます$/.test(l));
   return `<div class="nc${L.length>1?' fold':''}"${L.length>1?' onclick="nTog(this,event)"':''}><div class="nh"><span class="nk ${k[2]}">${k[1]}</span>${bk&&!head.startsWith(bk)?`<span class="nb">${esc(bk)}</span>`:''}<span class="nn">${esc(YENS(head))}</span>${x.at?`<span class="nt">${nwAt(x.at)}</span>`:''}${L.length>1?'<span class="nmore"></span>':''}</div>${nBody(L)}</div>`}
 function showTodo(){
-  const V=TODO.filter(vis),imp=x=>!x.n||x.w||x.c==='action'||x.c==='money',it=V.filter(imp),nw=V.filter(x=>!imp(x)),hn=TODO.filter(hidd).length;
+  const it=todoNow();
   const row=x=>`<div class="lsw" data-k="${esc(KY(x))}"><div class="lsw-row"><div class="it ${x.w?'w':''}${x.n?' nw':''}">${unread(x)?'<i class="ud"></i>':''}${x.n||x.mny?nCard(x):(L=>`<div class="nc${L.length>1?' fold':''}"${L.length>1?' onclick="nTog(this,event)"':''}><div class="nh"><span class="nn">${esc(YENS(x.t))}</span>${L.length>1?'<span class="nmore"></span>':''}</div>${nBody(L)}</div>`)(nLines(x.s))}${x.mny?'':(x.b||'')}</div></div></div>`;
-  const un=V.filter(unread).length;
+  const un=it.filter(unread).length;
   sheet('今やること',(un?`<button class="readall" onclick="readAll()">すべて既読（${un}）</button><div style="clear:both"></div>`:'')+(it.length?`<div class="todo" id="todol">${it.map(row).join('')}</div>`
     :'<div class="ts" style="padding:10px 0">今やることはありません。<br>全部自動で進んでいます。</div>')
-    +(nw.length?`<div class="cap" style="margin:16px 0 6px;font-weight:700">お知らせ<button class="readall" style="margin:-4px 0 0" onclick="delAllNews()">全部消す（${nw.length}）</button></div><div class="todo" id="newsl">${nw.map(row).join('')}</div>`:'')
-    +(it.length||nw.length?'<div class="swhint">押すと全文が開きます。<br>左にスワイプで削除、右にスワイプで既読・未読の切り替えです。</div>':''));
+    +(it.length?'<div class="swhint">押すと続きが開きます。<br>左にスワイプで削除、右にスワイプで既読・未読の切り替えです。</div>':''));
   const acts={acts:[
     {t:'削除',c:'r',fn:(k,box)=>LSwipe.remove(box,()=>{if(!DEL.includes(k))DEL.push(k);HID=HID.filter(x=>x!==k);saveHid();showTodo();toast('削除しました')})}],
     right:{t:k=>READ.includes(k)?'未読':'既読',fn:(k,box)=>{const it=box.querySelector('.it');
       if(READ.includes(k)){markUnread(k);if(it&&!it.querySelector('.ud'))it.insertAdjacentHTML('afterbegin','<i class="ud"></i>')}
       else{markRead([k]);const d=box.querySelector('.ud');if(d)d.remove()}
-      const rb=document.querySelector('.readall');const n=TODO.filter(vis).filter(unread).length;if(rb&&/既読/.test(rb.textContent))rb.textContent=`すべて既読（${n}）`}}};
+      const rb=document.querySelector('.readall');const n=todoNow().filter(unread).length;if(rb&&/既読/.test(rb.textContent))rb.textContent=`すべて既読（${n}）`}}};
   if($('#todol'))LSwipe($('#todol'),acts);
-  if($('#newsl'))LSwipe($('#newsl'),acts);
   nMark();if(document.fonts)document.fonts.ready.then(nMark);
 }
-// 2026/12/05 お知らせ（対応が要らないもの）を全部消す。対応が必要なもの（上の今やること）は残す
-function delAllNews(){const V=TODO.filter(vis).filter(x=>x.n&&!(x.w||x.c==='action'||x.c==='money'));if(!V.length)return;
-  if(!confirm(`お知らせ${V.length}件を消しますか？\n対応が必要なものは残します。`))return;
-  V.forEach(x=>{const k=KY(x);if(!DEL.includes(k))DEL.push(k);HID=HID.filter(y=>y!==k)});DEL=DEL.slice(-600);markRead(V.map(KY));saveHid();showTodo();toast(V.length+'件消しました')}
 function showHid(){
   const it=TODO.filter(hidd);
   sheet('非表示にした通知',it.length?`<div class="todo" id="hidl">${it.map(x=>`<div class="lsw" data-k="${esc(KY(x))}"><div class="lsw-row"><div class="it"><div><div class="tt" style="color:var(--sub)">${esc(x.t)}</div>${x.at?`<div class="ts" style="opacity:.7">${nwAt(x.at)}</div>`:''}<div class="ts">${brk(x.s)}</div></div><button class="btn s sub" data-t="${esc(KY(x))}" onclick="unhide(this.dataset.t)">戻す</button></div></div></div>`).join('')}</div>
@@ -1759,12 +1755,8 @@ function syncSet(){const el=$('#p-set');if(!el||!el.innerHTML){renderSet();retur
   const h=$('#bellhd');if(h)h.textContent=BELL?'オン':'オフ';
   syncAcct();el.querySelectorAll('.nrow').forEach(r=>{r.style.opacity=BELL?'':'.4';const b=r.querySelector('.sw');if(b){b.disabled=!BELL;b.classList.toggle('on',NPREF[b.dataset.k]!==false)}});}
 let SETDONE='';
-// 2026-12-22 v108 窓口はお知らせの本文を200字で切るので、Macは全文を申込のカード（kind=_nf）に相乗りさせて送る。ここで news に戻してカードから外す
-// 窓口・R2・端末の保存のどれで受け取っても必ずここを通る。元の中身は書き換えず写しを作る（保存したままの物は次に読んでもまた効く）
-function nfJoin(){const S=D&&D.status,A=S&&S.apps;if(!A||!Array.isArray(A.cards)||!A.cards.some(c=>c.kind==='_nf'))return;
-  const F={};A.cards.forEach(c=>{if(c.kind==='_nf')F[c.nid]=c.b});
-  D={...D,status:{...S,apps:{...A,cards:A.cards.filter(c=>c.kind!=='_nf')},news:(S.news||[]).map(x=>F[x.id]?{...x,b:F[x.id]}:x)}}}
-function render(){nfJoin();document.querySelectorAll('.page.on').forEach(e=>{if(e._shown&&Date.now()-e._shown>650)e.classList.add('calm')});renderTodo();renderIPO();renderYT();renderFX();renderPL();const k=(SESS?1:0)+'|'+GON;if(SETDONE!==k){SETDONE=k;renderSet()}else syncSet()}
+function render(){const A=D&&D.status&&D.status.apps;if(A&&A.cards)A.cards=A.cards.filter(c=>c.kind!=='_nf');   // v108の相乗りカードが端末やR2に残っていても出さない
+  document.querySelectorAll('.page.on').forEach(e=>{if(e._shown&&Date.now()-e._shown>650)e.classList.add('calm')});renderTodo();renderIPO();renderYT();renderFX();renderPL();const k=(SESS?1:0)+'|'+GON;if(SETDONE!==k){SETDONE=k;renderSet()}else syncSet()}
 function go(p){if((p==='pl'||p==='fx')&&CV[p]){const S=CV[p],n=new Date(),cur=new Date(n.getFullYear(),n.getMonth(),1),old=S.mon;S.mode='cal';S.mon=cur;if($('#mo-'+p))redrawMoney(p,!old?'jump':cur>old?'next':cur<old?'prev':'jump')}TAB=p;if(p!=='ipo'&&p!=='fx')store.set('fk_tab',p);document.body.dataset.tab=p;
   document.querySelectorAll('.page').forEach(e=>{const on=e.id==='p-'+p;if(on&&(!e.classList.contains('on')||!e._shown)){e.classList.remove('calm');e._shown=Date.now()}e.classList.toggle('on',on)});
   const bs=[...document.querySelectorAll('nav button')];const np=(p==='ipo'||p==='fx')?'todo':p;bs.forEach(b=>b.classList.toggle('on',b.dataset.p===np));
@@ -1819,8 +1811,9 @@ let swReg=null,BELL=false;
 const b64=s=>{const p='='.repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 async function bellState(){let on=false;try{const r=swReg||await navigator.serviceWorker.getRegistration();on=!!(r&&await r.pushManager.getSubscription())&&Notification.permission==='granted'}catch(_){}BELL=on;syncSet();return on}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;bellState()}).catch(()=>{});
-// 2026/11/26 通知をタップしたら：ホームに戻り、最新を読み込んでからベル（今やること・お知らせ）を開く
-navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&'tab' in e.data){go('todo');load().then(()=>showTodo())}});
+// 通知をタップしたら：最新を読み込み、今やることがあればホームでベルを開く。無ければベルは開かず申込タブ（2026-12-23 v109）
+function openFromPush(){if(todoNow().length){go('todo');showTodo()}else{closeSheet();go('yt')}}
+navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&'tab' in e.data)load().then(openFromPush)});
 async function rekey(){
   if(!confirm('合い鍵を作り直しますか？\n今のリンクは使えなくなり、ホーム画面のフクリも新しいリンクで追加し直しが必要です。\nほかの端末のログインも切れます。'))return;
   try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({kind:'rekey',key:KEY,sess:SESS})}).then(r=>r.json());
@@ -1846,13 +1839,13 @@ async function bellOn(){
     if(!res.ok)throw 0;toast('通知がつながりました');bellState();
   }catch(e){BELL=false;syncSet();toast('通知の登録に失敗しました')}
 }
-// ?tab=〜 は通知をタップして開いた時だけ付く → ホームでベルを開く（2026/11/26）
+// ?tab=〜 は通知をタップして開いた時だけ付く → 今やることがあればベルを開く（openFromPush）
 let OPENBELL=false;{const q=new URLSearchParams(location.search).get('tab');if(q!=null){OPENBELL=true;TAB='todo';store.set('fk_tab','todo');try{history.replaceState(null,'',location.pathname+location.hash)}catch(_){}}}
 
 // 前回の中身をすぐ出してから最新を読む
 if(KEY&&!SESS&&!location.hash.includes('id_token'))needLogin();
 if(SESS){try{const c=JSON.parse(store.get('fk_cache')||'null');if(c){D=c.D;KDD=c.KDD;render()}}catch(_){};fastSnap()}
-renderSet();go(TAB);gReturn().then(async()=>{if(SESS){await load();if(OPENBELL){OPENBELL=false;showTodo()}}});
+renderSet();go(TAB);gReturn().then(async()=>{if(SESS){await load();if(OPENBELL){OPENBELL=false;openFromPush()}}});
 
 // 更新の自動反映：新しい版が出ていたら読み直す
 async function copyKeyLink(){const u=location.origin+location.pathname+'#k='+KEY;try{await navigator.clipboard.writeText(u);toast('合い鍵リンクをコピーしました')}catch(_){prompt('このリンクをコピーしてください',u)}}
